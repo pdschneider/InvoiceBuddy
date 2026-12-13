@@ -82,6 +82,9 @@ This document lists every currently supported company with its **full official/l
 - National Safety Inc
 - Radwell International LLC
 - North Coast Electric
+- Cooler Gaskets
+- Quick Response Fire Supply LLC
+- Everett Steel
 
 ## Government, Utilities & Public Agencies
 
@@ -97,6 +100,7 @@ This document lists every currently supported company with its **full official/l
 - Waste Management, Inc.
 - Washington Dept of Licensing
 - Snohomish County Treasurer
+- Tacoma-Pierce County Health Department
 
 ## Gasoline & Fuel
 - 76 (Phillips 66)

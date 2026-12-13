@@ -64,12 +64,15 @@ class Globs:
         self.file_menu = None
         self.rebuild_file_menu = None
         self.transaction_editor = None
-        self.page_stack = None
         self.selected_file = None
         self.place_curtain = None
         self.reconnect_observers = None
+
+        # Pages
+        self.page_stack = None
         self.budget_page = None
         self.accouunts_page = None
+        self.transactions_page = None
 
         # PySide6 Inbox
         self.files = []  # ALL filenames without extensions in inbox
@@ -130,15 +133,15 @@ class Globs:
         self.github_light_icon = None
         self.codeberg_icon = None
         self.mail_icon = None
-
-        # Treeview Icons
-        self.invoice_icon = None
-        self.card_icon = None
-        self.po_icon = None
+        self.logo = None
 
         # Flags
         self.edit_flag = None
         self.network_drive = False
+
+        # Updater
+        self.update_downloaded = None
+        self.update_path = None
 
         # Inbox Temporary Vars
         self.inbox_dir_var = ""

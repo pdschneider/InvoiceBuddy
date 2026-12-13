@@ -2,6 +2,32 @@
 
 All notable changes to **Invoice Buddy** will be located in this file.
 
+## [0.4.0-beta] - 2026-12-13
+
+This update adds a brand new transactions page! You can now view a list of transactions by account as well as see the total balance in your account to compare to your bank statements.
+
+### 🌟 New
+- The new Transactions Page allows viewing of past transactions in one place
+- New counterparties: Cooler Gaskets, Tacoma-Pierce County Health Department, Quick Response Fire Supply LLC, Everett Steel
+- Account is now selectable in the transaction editor and automatically detected based on card number
+- Transactions can now be labeled as income or expense
+- Transaction information now saves to an internal ledger file
+- Debian builds now have their own internal changelog
+- The updater has been improved with in-app downloads, a progress bar, and various other UI improvements
+
+### ⚙️ Changed
+- Various UI improvements
+- Removed top-level Screenshots folder from repo
+- Log files are now always created with correct permissions on Linux
+- Updated dependencies
+
+### 🛠️ Fixed
+- Fixed bug preventing the inbox view from being updated after deleting files
+- Fixed major bug preventing the app updater from launching on Linux
+
+### 🔒 Security
+- App updates now verify checksums on download, deleting the file if corrupted or not the correct file, and guarding against Man in the Middle attacks
+
 ## [0.3.6] - 2026-11-12
 
 This update adds automatic auto-naming functionality and a new Accounts page! It also features various bug fixes and UI improvements.

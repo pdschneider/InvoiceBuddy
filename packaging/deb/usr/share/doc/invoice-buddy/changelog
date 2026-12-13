@@ -1,0 +1,475 @@
+invoice-buddy (0.4.0-beta) unstable; urgency=high
+
+  * [New] The new Transactions Page allows viewing of past transactions in one place
+  * [New] New counterparties: Cooler Gaskets, Tacoma-Pierce County Health Department, Quick Response Fire Supply LLC, Everett Steel
+  * [New] Account is now selectable in the transaction editor and automatically detected based on card number
+  * [New] Transactions can now be labeled as income or expense
+  * [New] Transaction information now saves to an internal ledger file
+  * [New] Debian builds now have their own internal changelog
+  * [New] The updater has been improved with in-app downloads, a progress bar, and various other UI improvements
+  * [Changed] Various UI improvements
+  * [Changed] Removed top-level Screenshots folder from repo
+  * [Changed] Log files are now always created with correct permissions on Linux
+  * [Changed] Updated dependencies
+  * [Fixed] Fixed bug preventing the inbox view from being updated after deleting files
+  * [Fixed] Fixed major bug preventing the app updater from launching on Linux
+  * [Security] App updates now verify checksums on download, deleting the file if corrupted or not the correct file, and guarding against Man in the Middle attacks
+
+ -- ('Phillip Schneider',) <bugs@phillipplays.com>  Sun, 13 Dec 2026 00:00:00 +0000
+
+invoice-buddy (0.3.6) stable; urgency=high
+
+  * [New] Files not yet auto-named now do so automatically when dropped into the inbox folder and on app launch
+  * [New] Users can not add accounts in the all new Accounts page
+  * [New] A refresh button now exists for the inbox to re-establish observers and re-build the maibox view
+  * [New] New counterparties: RAYUS Radiology, New Balance
+  * [New] Sheet identity can now be selected in the transaction editor
+  * [Changed] Category button now shows primary category as well as subcategory in transaction editor
+  * [Changed] Category / subcategory pills now show as one "Category - Subcategory" button for copying
+  * [Changed] TMobile changed to T-Mobile for auto-name
+  * [Changed] Updated dependencies
+  * [Changed] Various UI improvements
+  * [Fixed] Sheet names now persist between switching pages
+  * [Fixed] Sheet now saves on app close
+
+ -- ('Phillip Schneider',) <bugs@phillipplays.com>  Thu, 12 Nov 2026 00:00:00 +0000
+
+invoice-buddy (0.3.5) stable; urgency=high
+
+  * [New] Budgeting page for adding categories
+  * [New] New counterparties: Forensics Detectors, ABC Supply Co. inc., North Coast Electric
+  * [New] Cleaned hundreds of lines of dead code from the codebase
+  * [New] Categories are now choosable from a pre-made list rather than typed by hand
+  * [New] Category & description now auto-populate from most recent counterparty data
+  * [Changed] Auto-name is now set up with destructive and non-destructive modes for later implementation
+  * [Changed] Auto-name now queues up files for later implementation
+  * [Changed] Auto-name now dims the window while processing instead of freezing the app
+  * [Changed] A unique ID is now attached to every file for later implementation
+  * [Changed] Inbox now appends items instead of rebuilding the entire list, keeping work intact across folder changes
+  * [Changed] Advanced toggle no longer takes focus in transaction editor
+  * [Changed] Adding files now uses the OS's native file explorer
+  * [Changed] Improved default sheet column order
+  * [Changed] Various UI improvements
+  * [Changed] Updated dependencies
+  * [Fixed] Auto-name now writes metadata even if the filename is correct
+  * [Fixed] Counterparty drop down list no longer takes app restart to show new values
+  * [Fixed] Erased values in the transaction editor no longer show up after saving
+  * [Fixed] Les Schwab now correctly auto-names with a space
+  * [Fixed] Pills now show '&' symbols
+  * [Fixed] Various bug fixes
+  * [Documentation] Modified Google auth documentation for clarity
+  * [Security] Patched multiple vulnerabilities by updating dependencies
+
+ -- ('Phillip Schneider',) <bugs@phillipplays.com>  Wed, 04 Nov 2026 00:00:00 +0000
+
+invoice-buddy (0.3.4) stable; urgency=high
+
+  * [New] Filename writing can now be separated from column order
+  * [New] Date input now has calendar view
+  * [New] Counterparties now save for recurrant quicker entry
+  * [Changed] Metadata pills now populate even if not in column order
+  * [Changed] Archive function now operates based on Counterparty, not the first word of a filename, and generates new folders if counterparty is not present
+  * [Changed] Legacy mode has been fully removed from options
+  * [Changed] Exit option is now available in the file menu
+  * [Changed] Wizard recommended settings now toggles on simple entry mode
+  * [Changed] Auto-name counterparties expanded to include spaces & more identifiable names
+  * [Changed] Amount input sanitized to allow only real dollar amounts
+  * [Changed] Tax input sanitized to allow only real dollar amounts
+  * [Changed] Temporarilty removed unused menu items for clarity
+  * [Fixed] Window resize event no longer triggers when opening other windows from the title bar
+  * [Fixed] Wizard correctly shows sheets in custom path
+  * [Fixed] Sheet names no longer change with mouse scroll in spreadsheet settings
+
+ -- ('Phillip Schneider',) <bugs@phillipplays.com>  Fri, 30 Oct 2026 00:00:00 +0000
+
+invoice-buddy (0.3.3) stable; urgency=high
+
+  * [New] New counterparties: Radwell International LLC
+  * [New] Added transaction info entry page
+  * [New] Simple entry toggle added for users with simple workflows - combines saving metadata, entering data to spreadsheet, and archiving into one single button
+  * [New] Added summary page with graphs to default spreadsheets
+  * [New] Google Sheets auth is fully functional
+  * [Changed] Filenames and spreadsheet data entry now pull from metadata, not the filename itself, allowing spaces in counterparties, descriptions and any other data
+  * [Changed] Improved UI for copyable metadata pills
+  * [Changed] Removed spitter between preview pane and inbox views
+  * [Changed] Minor UI improvements
+  * [Changed] Updated dependencies
+  * [Fixed] Dates and currencies now properly enter to the spreadsheet as their respective formats
+  * [Documentation] Added Google auth documentation to in-app help
+
+ -- ('Phillip Schneider',) <bugs@phillipplays.com>  Tue, 13 Oct 2026 00:00:00 +0000
+
+invoice-buddy (0.3.2) stable; urgency=high
+
+  * [New] New vendors: Bandcamp, Patreon, Southern Carlson, Central Welding Supply, Anderson Fireplace, Homesite, H&R Block, Everett Community College Bookstore, Daily Journal of Commerce, National Safety Inc, McMaster-Carr, GEICO Insurance Agency, GoFundMe Inc.
+  * [New] Starter spreadsheets are now available for new users
+  * [Changed] Updated Setup Wizard with new abilities
+  * [Changed] Invoice Buddy now saves on Exit
+  * [Changed] Wizard now triggers for first time users
+  * [Changed] Sheet names are now dynamically generated in settings
+  * [Changed] Workbook links now dynamically generate in file menu
+  * [Changed] Improved company mapping for Waste Management
+  * [Changed] Improved overall company mapping logic
+  * [Changed] Removed some more invoice number false positives
+  * [Changed] Improved invoice number search overall
+  * [Changed] Improved card number search
+  * [Changed] Updated dependencies
+  * [Fixed] Fixed missing company mapping keys for Steam and Nintendo
+  * [Fixed] Made ARCO less sensitive in auto-name
+  * [Fixed] Impossible dates are now rejected in auto-name
+  * [Fixed] Settings boxes now reject mouse wheel input
+  * [Fixed] Saving window placement now works again in the new GUI
+  * [Fixed] Watchdog observers now properly close on app exit in the new GUI
+  * [Fixed] Inbox & archive folders now start with usable defaults
+  * [Documentation] Readme moved to /docs
+  * [Documentation] LICENSE.txt moved back to root
+
+ -- ('Phillip Schneider',) <bugs@phillipplays.com>  Sat, 10 Oct 2026 00:00:00 +0000
+
+invoice-buddy (0.3.1) stable; urgency=high
+
+  * [Added] Added support for .ods files
+  * [Added] New vendors: Grating Pacific, K-A General Construction, Safety Sign
+  * [Added] Copyable pills now display above preview with important metadata
+  * [Changed] Now built in standalone mode on Linux, improving launch time
+  * [Changed] Improved company mapping for SnoPUD
+  * [Changed] Further improved the accuracy of invoice number search
+  * [Changed] Updated app type detection logic
+  * [Changed] Moving files to buddies now shows a toast confirming the move was successful
+  * [Changed] Warnings now appear if dates are found to be later than today's date or older than a year
+  * [Changed] Updating Invoice Buddy on Windows no longer prompts to create a desktop icon
+  * [Changed] Toasts now display in a queue rather than on top of each other
+  * [Changed] Upgraded to Python 3.13.15 on Windows
+  * [Changed] Various UI improvements
+  * [Changed] Updated dependencies
+  * [Fixed] Fixed postrm & postinst scripts to only remove certain files when using remove or purge & properly refreshing icons, fixing launcher issues for .deb users
+  * [Fixed] Docs now correctly show up from the '?' menu on Linux systems
+  * [Fixed] Customtkinter version now treated as independent app for .deb builds
+  * [Fixed] Fixed a bug where the date search was scrubbing invoice numbers before they could be added
+  * [Fixed] Minor bug fixes
+  * [Documentation] Added licenses to /docs/licenses/
+
+ -- ('Phillip Schneider',) <bugs@phillipplays.com>  Thu, 10 Sep 2026 00:00:00 +0000
+
+invoice-buddy (0.3.0) stable; urgency=high
+
+  * [Added] The new interface is now officially treated as the default interface
+  * [Added] New in-app documentation (Windows-only for now - working on a Linux fix)
+  * [Added] Configuring and sending to buddies has been brought back to the new GUI
+  * [Added] New Vendors: Clean Harbors, Ferguson Enterprises, Proton AG, Horizon Distribution
+  * [Added] Tooltips now describe what most buttons do
+  * [Added] Bug report section
+  * [Changed] Changed internal 'globals' variables to 'globs' to free namespace
+  * [Changed] Auto-Name, Enter, and Archive buttons moved to the mailbox view for clarity
+  * [Changed] Removed unused dependencies
+  * [Changed] Improved invoice number detection to reduce false positives
+  * [Changed] Date search now recognizes format DD-MON-YY
+  * [Changed] Shortened title bar menu buttons for simplicity
+  * [Changed] Moved source code to 'Help' > 'About'
+  * [Changed] Revamped issue reporting templates
+  * [Changed] Created central file to store UI styling
+  * [Changed] Added 'previous version' check for later implementation
+  * [Changed] Minor UI improvements
+  * [Changed] Updated dependencies
+  * [Fixed] Dialog boxes now display over the main window by default
+  * [Fixed] Removed search bar that was never functional
+  * [Fixed] Closed gap between dim overlay and title bar
+  * [Fixed] Added confirmation dialog when archiving files to prevent accidental moves
+  * [Fixed] Attempting to send files to buddies who have the same filenames currently in their inbox now displays and logs the error rather than silently failing
+  * [Documentation] Updated roadmap
+  * [Documentation] Added dependencies documentation
+  * [Documentation] Moved LICENSE.txt to docs folder
+  * [Documentation] Docs folder is now bundled with each release
+  * [Documentation] Updated ReadMe & screenshots
+  * [Documentation] Added Auto-Name feature documentation
+  * [Documentation] Added Spreadsheet Data Entry documentation
+  * [Documentation] Added Archive feature documentation
+  * [Documentation] Added Buddies feature documentation
+
+ -- ('Phillip Schneider',) <bugs@phillipplays.com>  Wed, 02 Sep 2026 00:00:00 +0000
+
+invoice-buddy (0.2.9) stable; urgency=high
+
+  * [Added] 15 New Companies: City and Sign Electrical Services, Parts Town, Michaels Stores, Cuz Concrete Products Inc., Aerie, IHOP Restaurants LLC, Campus Gyros, Code Blue Corporation, Burger King Corporation, Global Industrial, Sport Clips, Petco Animal Supplies, Chops Lynnwood, Les Schwab Tire Center
+  * [Added] View Codeberg button added to help menu
+  * [Added] Added actions when right-clicking the title bar
+  * [Changed] Built as a standalone folder on Windows rather than one single binary to avoid false positive Windows Defender errors
+  * [Changed] Updated Tesseract to v5.5.3
+  * [Changed] Improved window resizing logic and cursor detection
+  * [Changed] Updated dependencies
+  * [Fixed] Strengthened app type detection logic, resolving restart and update errors
+  * [Fixed] Icon properly displays on Windows
+  * [Fixed] Fixed critical bug preventing spreadsheet data entry in the new GUI if the chosen workbook was different for each GUI
+  * [Documentation] Added CONTRIBUTING.md
+  * [Documentation] Added SECURITY.md
+  * [Documentation] Updated architecture doc
+  * [Documentation] Updated build doc
+  * [Documentation] Updated roadmap
+
+ -- ('Phillip Schneider',) <bugs@phillipplays.com>  Thu, 20 Aug 2026 00:00:00 +0000
+
+invoice-buddy (0.2.8) stable; urgency=high
+
+  * [Added] Users can now choose a URL to add for later Google Sheets integration
+  * [Added] New companies: Whidbey Coffee, Desktronic Trading US, Pilot Travel Centers LLC, Subway, Jiffy Lube International, Washington State Department of Ecology, Under Armour, TJ Maxx
+  * [Added] Sha256 Checksums are now added to release notes
+  * [Added] Archive path is now viewable via the title bar's File Menu
+  * [Changed] Upgraded from Python 3.12.3 to Python 3.13.14 on Linux
+  * [Changed] Updated dependencies
+  * [Changed] Lowered log count to 30
+  * [Changed] Built with cached temp files for faster re-launch
+  * [Changed] Users upgrading from previous versions no longer have to go through as many pages of the installation wizard each upgrade
+  * [Changed] Minor UI improvements and bug fixes
+  * [Fixed] During Windows installs, application now closes whether or not it responds to graceful shutdown commands - correcting a rare error during the installation process
+  * [Fixed] Browse buttons in Qt-GUI paths settings now correctly fill text boxes and save
+  * [Fixed] Toasts now correctly show up for successful spreadsheet entries
+
+ -- ('Phillip Schneider',) <bugs@phillipplays.com>  Thu, 06 Aug 2026 00:00:00 +0000
+
+invoice-buddy (0.2.7) stable; urgency=high
+
+  * [Added] Added new companies: QFC, IdentoGo by IDEMIA
+  * [Added] Added 'Changelog' panel accessible from the title bar under 'Help' in the new GUI
+  * [Added] Added 'About' panel accessible from the title bar under 'Help' in the new GUI
+  * [Added] Added spreadsheet data to Qt GUI settings (for later implementation)
+  * [Added] Added pills to the Qt GUI to indicate & cycle through sheets for each invoice (in later implementation)
+  * [Added] Delete button moved in new GUI to above the mailbox pane only when something is selected
+  * [Added] Print button moved to new contextual above mailbox pane
+  * [Added] New button added above mailbox pane for bulk sheet naming
+  * [Added] Entering data to spreadsheet now works with new Qt GUI data formats when in new GUI mode
+  * [Added] Auto-naming now uses Gt-GUI specific sheet names
+  * [Changed] Various UI improvements
+  * [Fixed] Stopped app from trying to apply CTK theme after switching to the Qt GUI
+  * [Fixed] Fixed glitchy toast from opening second window in Qt GUI
+  * [Fixed] Fixed legacy mode bug where sheets with non-conforming identities were not entered to spreadsheet
+
+ -- ('Phillip Schneider',) <bugs@phillipplays.com>  Tue, 07 Jul 2026 00:00:00 +0000
+
+invoice-buddy (0.2.6) stable; urgency=high
+
+  * [Added] Added companies: Rocket Mortgage, LLC
+  * [Changed] Updated dependencies
+  * [Fixed] Fixed issue where renaming files in the new GUI would fail while pdf is up in the preview pane
+  * [Fixed] Fixed crash when preview pane is the exact size to fit the image
+  * [Fixed] Fixed broken legacy archive function
+  * [Fixed] Fixed broken OCR on Linux
+  * [Security] Fixed pypdf-related security vulnerability by updating to the most recent version
+
+ -- ('Phillip Schneider',) <bugs@phillipplays.com>  Wed, 01 Jul 2026 00:00:00 +0000
+
+invoice-buddy (0.2.5) stable; urgency=high
+
+  * [Added] New companies added to database: Chick N Fries
+  * [Added] Added togglable legacy mode
+  * [Added] Added enter to spreadsheet functionality to new GUI
+  * [Added] Added auto-name functionality to new GUI
+  * [Added] Added print button functionality to new GUI
+  * [Added] Added archive functionality to new GUI
+  * [Added] Added more settings to new GUI
+  * [Added] Added functional title bar buttons to new GUI
+  * [Added] Added new setting for later Google Sheets implementation
+  * [Changed] Further separated QT-compatible code from the legacy app
+  * [Changed] Updated dependencies
+  * [Fixed] Fixed logging error in archive files function
+  * [Fixed] Corrected broken auto-name feature in legacy mode
+  * [Fixed] Got rid of leading comma causing many companies to be titled "Name"
+
+ -- ('Phillip Schneider',) <bugs@phillipplays.com>  Sun, 14 Jun 2026 00:00:00 +0000
+
+invoice-buddy (0.2.4) stable; urgency=high
+
+  * [Added] Invoice Buddy is now pre-compiled to C, improving speed and reducing file size
+  * [Added] New Companies: Chevron Corporation, Exxon Mobil Corporation, Precision Analytical Laboratories, Thai Go, Wendy's Restaurant, Great Clips, Inc.
+  * [Added] Greatly improved functionality of future GUI
+  * [Changed] Added debug line to troubleshoot windows silently not opening download in the browser
+  * [Changed] Minor UI improvements
+  * [Changed] Update dependencies
+  * [Fixed] Fixed issue where .deb users could not update from beta releases to the next stable release without uninstalling first
+  * [Fixed] Fixed issue where app state was considered Development even for .deb builds, breaking app restart logic
+  * [Fixed] Added missing info for Carrier Corporation's auto-name
+  * [Fixed] Fixed broken update check for Windows users
+  * [Fixed] Fixed incorrect exe description
+  * [Security] Patched 2 high severity vulnerabilities affecting availability and confidentiality of data in the urllib3 dependency by updating to version 2.7.0
+
+ -- ('Phillip Schneider',) <bugs@phillipplays.com>  Tue, 26 May 2026 00:00:00 +0000
+
+invoice-buddy (0.2.3) stable; urgency=high
+
+  * [Added] Tesseract and Popplar now come bundled on Windows, allowing seamless OCR
+  * [Added] Users can now select whether the window loads in the same spot it was left on the screen last time
+  * [Changed] Changed about page to include new bundled binaries
+  * [Fixed] Fixed crash on startup when Tesseract was not installed on Windows
+  * [Fixed] Fixed error when restarting the app via settings by removing the prompt on Windows
+
+ -- ('Phillip Schneider',) <bugs@phillipplays.com>  Fri, 08 May 2026 00:00:00 +0000
+
+invoice-buddy (0.2.2) stable; urgency=high
+
+  * [Added] Invoice Buddy is now available as a .deb on Linux
+  * [Added] Added beta channel to separate stable vs feature-rich branches
+  * [Added] Added Companies: Walgreens, ARCO, Bigfoot Music, Butter Notes Cafe, Marshalls, Old Navy, Apple Inc., Pioneer Gas, Popeyes Louisiana Kitchen, Royal Star Buffet, Sunnyside Nursery, Washington Dept of Licensing, Snohomish County Treasurer, Ulta Beauty, Wet Rabbit
+  * [Changed] Tesseract version now logged for debugging
+  * [Changed] Updated dependencies
+  * [Fixed] Added missing metadata to Windows setup file
+  * [Fixed] Various minor UI and bug fixes
+
+ -- ('Phillip Schneider',) <bugs@phillipplays.com>  Wed, 06 May 2026 00:00:00 +0000
+
+invoice-buddy (0.2.1) stable; urgency=high
+
+  * [Added] Added Tesseract check for Windows users to prompt for download if missing
+  * [Added] Added optional update check on startup
+  * [Added] New companies supported: 7-Eleven, Everything John Deere Gator, Logical Operations, Independent Publishers Group, Fred Meyer, Haggen, Kitanda, Shell USA, Inc., SKECHERS USA, Inc.
+  * [Changed] Added restart prompt when saving settings which require app restart to apply
+  * [Changed] Invoice Buddy shuts down much faster on app close
+  * [Changed] Various UI improvements
+  * [Changed] Updated dependencies
+  * [Fixed] Properly signed Windows app with official SSL.com certificate
+  * [Security] Patched several pypdf-related exploits by updating to v6.10.2
+
+ -- ('Phillip Schneider',) <bugs@phillipplays.com>  Wed, 22 Apr 2026 00:00:00 +0000
+
+invoice-buddy (0.2.0) stable; urgency=high
+
+  * [Added] Added support for printing files from selected printer
+  * [Added] New companies added to database: SSL.com, Seoul Bowl
+  * [Added] Added github button in about settings
+  * [Added] The windows app is signed with a self-signed certificate - moving to official certificate next release
+  * [Changed] General stability & UI improvements and code refinements
+  * [Changed] Updated dependencies
+  * [Fixed] Invoice Buddy now correctly supports password protected notebooks
+  * [Fixed] Archival now skips moving files that already exist in their destination folder
+
+ -- ('Phillip Schneider',) <bugs@phillipplays.com>  Wed, 08 Apr 2026 00:00:00 +0000
+
+invoice-buddy (0.1.7) stable; urgency=high
+
+  * [Added] Built via Nuitka on Linux, dramatically speeding up performance
+  * [Added] Full desktop integration for Windows
+  * [Added] Added .gitignore for faster releases
+  * [Added] Added new documentation: architecture, build, roadmap, companies, & usage + updated ReadMe
+  * [Changed] Reintroduced messageboxes to alert user when auto-name is complete
+  * [Changed] Reorganized project structure
+  * [Changed] Updated dependencies
+  * [Fixed] Fixed dependency chain issue resulting in failed builds using requirements.txt
+  * [Fixed] Fixed crash caused by PySide file browse boxes
+  * [Security] Updated several dependencies with low to moderate security vulnerabilities
+  * [Security] Removed logging with references to sheet names
+
+ -- ('Phillip Schneider',) <bugs@phillipplays.com>  Thu, 02 Apr 2026 00:00:00 +0000
+
+invoice-buddy (0.1.6) stable; urgency=high
+
+  * [Added] Added app icon for windows users
+  * [Added] Added XML file to AppImage for better Linux desktop integration
+  * [Added] Added factory reset button to advanced settings
+  * [Added] Added experimental wizard for later implementation
+  * [Added] Added view wizard button to about settings
+  * [Added] Added version file with metadata & a helper script to simplify the build process + improve Windows desktop integration
+  * [Changed] Improved configuration folder deletion pop-up box in case of critical GUI failure
+  * [Changed] Switched some message boxes to toasts and others to the new PySide6 GUI framework
+  * [Changed] Updated file and directory selection boxes
+  * [Changed] Updated ReadMe
+  * [Fixed] Fixed error where a separate blank window was popping up during auto-name/data entry
+  * [Fixed] Removed deprecated security script from pre-release builds
+  * [Fixed] Removed deprecated 'revert moves/remove spreadsheet entries' functions from pre-release
+
+ -- ('Phillip Schneider',) <bugs@phillipplays.com>  Tue, 24 Mar 2026 00:00:00 +0000
+
+invoice-buddy (0.1.5) stable; urgency=high
+
+  * [Added] Added dedicated changelog.md file
+  * [Added] Python and Invoice Buddy versions now log at startup
+  * [Added] Added icons to settings pages
+  * [Added] Added config folder button to advanced settings
+  * [Added] Added dependency check for later GUI implementation
+  * [Changed] Updated loading function to work with Pyinstaller or Nuitka builds
+  * [Changed] Updated theme check to more reliable hashing method
+  * [Changed] Invoice Buddy now updates company map and paths automatically to reduce confusion and speed startup time
+  * [Changed] Adding spreadsheet data now runs in a thread, making the GUI more responsive during writes
+  * [Changed] Improved in-app changelog page
+  * [Changed] Updated Readme
+  * [Changed] Updated spec files
+  * [Changed] Brought closer to PEP8 compliance
+  * [Changed] New companies added to database
+  * [Changed] Updated Dependencies
+  * [Fixed] Attempting to overwrite a file with the same name in a buddy's directory now safely returns with a warning
+  * [Fixed] Attempting to overwrite a file with the same name via the add button also safely returns with a warning
+  * [Fixed] Fixed error where Invoice Buddy was writing history file headers as individual letters on new lines
+  * [Fixed] Window now draws widgets before initial display, reducing UI errors
+  * [Fixed] Improved startup logic for more consistent and stable settings files
+  * [Fixed] Improved window redraw logic
+  * [Fixed] App now correctly shuts down logging and GUI
+  * [Fixed] General UI and stability improvements
+
+ -- ('Phillip Schneider',) <bugs@phillipplays.com>  Sun, 22 Mar 2026 00:00:00 +0000
+
+invoice-buddy (0.1.4) stable; urgency=high
+
+  * [Added] User can now choose the order autoname adds components to filenames
+  * [Added] Added Credit Card Number component to auto-name
+  * [Added] Added OCR fallback for cases when a file returns nothing
+  * [Added] New companies added to database
+  * [Changed] Greatly improved auto-name logic
+  * [Changed] Each autoname function has been split into their own scripts
+  * [Changed] Autoname now saves data to file metadata
+  * [Changed] Added startup checks to fix missing or nonconforming values in spreadsheet.json
+  * [Changed] Updated dependencies
+  * [Fixed] Removed folder map debug log spam on startup
+  * [Fixed] Added column keys to default spreadsheet.json file
+
+ -- ('Phillip Schneider',) <bugs@phillipplays.com>  Fri, 20 Feb 2026 00:00:00 +0000
+
+invoice-buddy (0.1.3) stable; urgency=high
+
+  * [Added] The app now prompts to update the folder map as well as company map
+  * [Changed] Spreadsheet settings are now housed in a scrollable frame
+  * [Changed] Invoice number & date detection have been enhanced
+  * [Changed] Internal company database updated
+  * [Changed] Archive path automatically transfers from folder_maps.json to paths.json
+  * [Fixed] Removed "Program has been bundled with Pyinstaller" debug log spam
+
+ -- ('Phillip Schneider',) <bugs@phillipplays.com>  Sun, 15 Feb 2026 00:00:00 +0000
+
+invoice-buddy (0.1.2) stable; urgency=high
+
+  * [Added] User can now select from a set of icons to represent sheets
+  * [Added] New icons added
+  * [Changed] Switched some warning message boxes to toasts
+  * [Changed] Icons now visible in spreadsheet settings
+  * [Changed] Changing the sheet name now changes its label
+  * [Changed] Updated logging with new sheet labels
+
+ -- ('Phillip Schneider',) <bugs@phillipplays.com>  Wed, 04 Feb 2026 00:00:00 +0000
+
+invoice-buddy (0.1.1) stable; urgency=high
+
+  * [Added] Added optional update for company map upon startup
+  * [Changed] Switched to toast notifications for some messages
+  * [Changed] Removed unnecessary two letter word from onboarding page for English majors
+  * [Changed] History path defaults to user-specific default path if not valid
+  * [Changed] Changed "Moved" to "Archived" in history for clarity
+  * [Changed] App ignores non-.pdf changes in the inbox folder, avoiding unnecessary GUI rebuilds
+  * [Changed] Updated PSI to Summit Fire
+  * [Changed] Updated dependencies
+  * [Fixed] Fixed error when deleting files on network drive
+  * [Fixed] Fixed error when buddy is named 'inbox'
+  * [Fixed] General stability improvements
+
+ -- ('Phillip Schneider',) <bugs@phillipplays.com>  Tue, 03 Feb 2026 00:00:00 +0000
+
+invoice-buddy (0.1.0) stable; urgency=high
+
+  * [Added] Application runs through initial checks and cleans settings files if corrupted or missing values
+  * [Added] Draws window in the center of the screen if saved screen dimensions are missing or 0
+  * [Added] Added onboarding page for application start under empty or invalid path conditions
+  * [Added] Added welcome document
+  * [Changed] Normalized button icons
+  * [Changed] Sanitized settings pages to eliminate saving nonconforming values
+  * [Fixed] Silenced CTkImage warnings
+  * [Fixed] Ensures all file opening or path selection can only choose working paths
+  * [Fixed] Application automatically creates new folders if one doesn't exist when archiving
+  * [Fixed] Fixed workbook and inbox not opening on Windows
+  * [Deprecated] Removed broken regenerate workbook buttons and revert history button
+
+ -- ('Phillip Schneider',) <bugs@phillipplays.com>  Mon, 02 Feb 2026 00:00:00 +0000
