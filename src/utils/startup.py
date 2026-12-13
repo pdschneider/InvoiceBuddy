@@ -8,23 +8,25 @@ import platform
 from logging.handlers import TimedRotatingFileHandler
 from src.utils.load_settings import load_data_path, load_settings
 from src.connections.updater import version_check
+from src.utils.icons import load_icons
 
 
 def setup(globs):
     """Initiate setup sequence."""
-    setup_logging()
+    setup_logging(globs)
     logging.info(f"Python Version: {sys.version}")
     logging.info(f"Invoice Buddy Version: {globs.current_version}")
+    get_executable_path(globs)
+    load_icons(globs)
     if globs.github_check:
         version_check(globs)
     setup_company_map()
     setup_settings()
     setup_paths()
     company_map_check()
-    get_executable_path(globs)
 
 
-def setup_logging():
+def setup_logging(globs):
     """
     Sets up logging for both the log file as well as standard console output.
     """
@@ -43,6 +45,14 @@ def setup_logging():
     # Sets up logs folder
     logs_dir = os.path.join(load_data_path(direct="cache"), "logs")
     os.makedirs(logs_dir, exist_ok=True)
+
+    # Guards against bad/inherited permissions on the log file itself
+    if globs.os_name.startswith("Linux"):
+        os.umask(0o007)  # New files 660, dirs 770
+        os.chmod(logs_dir, 0o2770)  # setgid keeps group consistent
+        log_path = os.path.join(logs_dir, "coalesce-server.log")
+        if os.path.isfile(log_path):
+            os.chmod(log_path, 0o660)
 
     # Sets up logging to files
     logfile_handler = TimedRotatingFileHandler(

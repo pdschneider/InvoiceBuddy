@@ -31,8 +31,8 @@ from src.interface.components.bug_report import (
 )
 from src.interface.components.docs import create_docs_panel
 from src.interface.components.transaction_editor import TransactionEditor
+from src.interface.transactions import TransactionsPage
 from src.utils.save import save_qt_settings, save_metadata
-from src.utils.icons import load_qt_icons
 from pypdf import PdfReader
 import logging
 import time
@@ -193,9 +193,6 @@ def create_qt_interface(globs):
     main_layout.setContentsMargins(0, 0, 0, 0)
     main_layout.setSpacing(0)
     central_widget.setStyleSheet("background-color: #333339;")
-
-    # Load Icons
-    load_qt_icons(globs)
 
     # Add Title Bar
     title_bar = TitleBar(globs.window)
@@ -365,10 +362,15 @@ def create_qt_interface(globs):
     accounts_page = AccountsPage(globs)
     page_stack.addWidget(accounts_page)
 
+    # Page 3: Transactions page
+    transactions_page = TransactionsPage(globs)
+    page_stack.addWidget(transactions_page)
+
     workspace_layout.addWidget(page_holder)
 
     globs.page_stack = page_stack
     globs.budget_page = budget_page
+    globs.transactions_page = transactions_page
     globs.accounts_page = accounts_page
 
     # Show the ↻ button only while the Inbox page is displayed

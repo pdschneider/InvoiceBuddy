@@ -9,15 +9,18 @@ from PySide6.QtWidgets import (
 )
 from PySide6.QtCore import (
     Qt, QPoint, QDate, QTimer, QStringListModel,
-    QPropertyAnimation, QEasingCurve, QPointF
+    QPropertyAnimation, QEasingCurve, QPointF,
+    Signal, QRect, Property
 )
-from PySide6.QtGui import (QColor, QMouseEvent)
+from PySide6.QtGui import (
+    QColor, QMouseEvent, QPainter, QPen
+)
 from pypdf import PdfReader, PdfWriter
 import os
 import logging
 from src.managers.data_processing import parse_spreadsheet
 from src.managers.file_management import archive_files
-from src.utils.save import save_counterparties, ensure_uuid
+from src.utils.save import save_counterparties, ensure_uuid, save_ledger
 from src.interface.styles import dark
 
 
@@ -104,6 +107,10 @@ class TransactionEditor(QWidget):
         form_layout.setContentsMargins(0, 5, 0, 0)
         form_layout.setSpacing(20)
         form_container.setLayout(form_layout)
+
+        # Transaction type: created early so the Type row can place it before fields
+        self.type_toggle = _TypeToggle()
+        self.type_toggle.setToolTip("Expense subtracts, Income adds to the account total")
 
         self.field_labels = {}
         self.inputs = {}
@@ -278,33 +285,44 @@ class TransactionEditor(QWidget):
             if key != "/Subcategory":
                 parent_layout.addLayout(wrapper)
 
-        # Sheet selector (colored pill, mirrors mailbox)
-        sheet_header = QHBoxLayout()
-        sheet_header.setSpacing(10)
-        sheet_header.setContentsMargins(0, 0, 0, 0)
+        # Transaction type toggle sits above the Account pill
+        type_header = QHBoxLayout()
+        type_header = QHBoxLayout()
+        type_header.setContentsMargins(0, 0, 0, 0)
+        type_header.addWidget(self.type_toggle)
+        type_header.addStretch()
+        form_layout.addLayout(type_header)
 
-        sheet_label = QLabel("Sheet")
-        sheet_label.setFixedWidth(120)
-        sheet_label.setStyleSheet("color: #bbbbbb; font-size: 13px; font-weight: 600; border: none;")
-        sheet_header.addWidget(sheet_label)
+        # Toggle also relabels the counterparty field
+        self.type_toggle.toggled.connect(self._refresh_counterparty_label)
 
-        self.sheet_button = QPushButton("Sheet")
-        self.sheet_button.setCursor(Qt.PointingHandCursor)
-        self.sheet_button.setFixedHeight(24)
-        self.sheet_button.setMaximumWidth(160)
-        self.sheet_button.setStyleSheet("""
+        # Account picker
+        account_header = QHBoxLayout()
+        account_header.setSpacing(10)
+        account_header.setContentsMargins(0, 0, 0, 0)
+
+        account_label = QLabel("Account")
+        account_label.setFixedWidth(120)
+        account_label.setStyleSheet(dark.field_label)
+        account_header.addWidget(account_label)
+
+        self.account_button = QPushButton("Select Account")
+        self.account_button.setCursor(Qt.PointingHandCursor)
+        self.account_button.setFixedHeight(36)
+        self.account_button.setMaximumWidth(240)
+        self.account_button.clicked.connect(self._open_account_picker)
+        self.account_button.setStyleSheet("""
             QPushButton {
-                background-color: #888888; color: white;
-                border-radius: 12px; padding: 0 12px;
-                font-size: 11px; font-weight: bold; text-align: center;
+                background-color: #2b2b2b; color: #888888;
+                border: 1px solid #505055; border-radius: 14px;
+                padding: 4px 14px; font-size: 13px; text-align: center;
             }
-            QPushButton:hover { border: 1px solid #aaaaaa; }
+            QPushButton:hover { border-color: #6a6a70; }
         """)
-        self.sheet_button.clicked.connect(self._open_sheet_picker)
-        sheet_header.addWidget(self.sheet_button)
-        sheet_header.addStretch()
+        account_header.addWidget(self.account_button)
+        account_header.addStretch()
 
-        form_layout.addLayout(sheet_header)
+        form_layout.addLayout(account_header)
 
         # Basic fields
         for key, label in self.basic_fields:
@@ -335,6 +353,34 @@ class TransactionEditor(QWidget):
             add_field(key, label, adv_layout)
         form_layout.addWidget(self.advanced_frame)
 
+        # Sheet selector (colored pill, mirrors mailbox)
+        sheet_header = QHBoxLayout()
+        sheet_header.setSpacing(10)
+        sheet_header.setContentsMargins(0, 0, 0, 0)
+
+        sheet_label = QLabel("Sheet")
+        sheet_label.setFixedWidth(120)
+        sheet_label.setStyleSheet(dark.field_label)
+        sheet_header.addWidget(sheet_label)
+
+        self.sheet_button = QPushButton("Sheet")
+        self.sheet_button.setCursor(Qt.PointingHandCursor)
+        self.sheet_button.setFixedHeight(24)
+        self.sheet_button.setMaximumWidth(160)
+        self.sheet_button.setStyleSheet("""
+            QPushButton {
+                background-color: #888888; color: white;
+                border-radius: 12px; padding: 0 12px;
+                font-size: 11px; font-weight: bold; text-align: center;
+            }
+            QPushButton:hover { border: 1px solid #aaaaaa; }
+        """)
+        self.sheet_button.clicked.connect(self._open_sheet_picker)
+        sheet_header.addWidget(self.sheet_button)
+        sheet_header.addStretch()
+
+        adv_layout.addLayout(sheet_header)
+
         form_layout.addStretch(1)
 
         scroll.setWidget(form_container)
@@ -358,6 +404,9 @@ class TransactionEditor(QWidget):
         else:
             self.counterparty_stack.setCurrentIndex(0)
             self.counterparty_button.setText("")
+
+        # Prime the label from the toggle's actual state
+        self._refresh_counterparty_label(self.type_toggle.is_expense())
 
         self._refresh_sheet_button()
         self._refresh_category_button()
@@ -418,6 +467,14 @@ class TransactionEditor(QWidget):
                     edit.setText(value)
                 if key == "/Amount" and value:
                     self._format_amount_final(edit)
+
+            # Restore the toggle state from metadata
+            t_type = str(meta.get("/TransactionType") or "")
+            self.type_toggle.set_expense(t_type != "Income", animate=False)
+
+            # Account pill: comes from metadata, not a field widget
+            self.current_account = str(meta.get("/Account") or "")
+            self._refresh_account_button()
         except Exception as e:
             logging.warning(f"Could not load metadata from {self.current_filename}: {e}")
 
@@ -461,6 +518,63 @@ class TransactionEditor(QWidget):
                 background-color: #2b2b30;
             }}
         """)
+
+    def _open_account_picker(self):
+        self.account_picker = _AccountPickerPopup(
+            self.globs, self._on_account_picked)
+        pos = self.account_button.mapToGlobal(
+            QPoint(0, self.account_button.height()))
+        self.account_picker.move(pos)
+        self.account_picker.show()
+
+    def _on_account_picked(self, account_name):
+        self.current_account = account_name
+        self._refresh_account_button()
+
+    def _sync_card_to_account(self, account_name, card_number):
+        """Teach the ledger: card -> account. Most-recent-wins on conflicts."""
+        accounts = self.globs.ledger
+        for name, data in accounts.items():
+            cards = data.setdefault("associated_cards", [])
+            if name != account_name and card_number in cards:
+                # Card moved: remove it from the old account (recent wins)
+                cards.remove(card_number)
+        target = accounts.setdefault(account_name, {}).setdefault("associated_cards", [])
+        if card_number not in target:
+            target.append(card_number)
+        save_ledger(self.globs)
+        logging.info(f"Associated card {card_number} with account {account_name}")
+
+    def _refresh_counterparty_label(self, expense):
+        """Expense = Payee (who you paid), Income = Payer (who paid you)."""
+        edit = self.inputs.get("/Counterparty")
+        label = self.field_labels.get(edit)
+        if label:
+            label.setText("Payee" if expense else "Payer")
+
+    def _refresh_account_button(self):
+        """Green pill showing the account; gray 'Select Account' if unset."""
+        name = getattr(self, "current_account", "")
+        if name:
+            self.account_button.setText(name.replace("&", "&&"))
+            self.account_button.setStyleSheet("""
+                QPushButton {
+                    background-color: #2d4a3e; color: #dddddd;
+                    border: 1px solid #2ecc71; border-radius: 14px;
+                    padding: 4px 14px; font-size: 13px; text-align: center;
+                }
+                QPushButton:hover { background-color: #35604f; }
+            """)
+        else:
+            self.account_button.setText("Select Account")
+            self.account_button.setStyleSheet("""
+                QPushButton {
+                    background-color: #2b2b2b; color: #888888;
+                    border: 1px solid #505055; border-radius: 14px;
+                    padding: 4px 14px; font-size: 13px; text-align: center;
+                }
+                QPushButton:hover { border-color: #6a6a70; }
+            """)
 
     def _open_sheet_picker(self):
         self.sheet_picker = _SheetPickerPopup(
@@ -593,19 +707,82 @@ class TransactionEditor(QWidget):
         elif event.type() == event.Type.FocusIn:
             label = self.field_labels.get(obj)
             if label:
-                label.setStyleSheet("color: #2ecc71; font-size: 13px; font-weight: 600; border: none;")
+                label.setStyleSheet(dark.field_label)
             # Blank date (sentinel): seed with today, drop cursor at month section
             if isinstance(obj, QDateEdit):
                 if obj.date() == QDate(1900, 1, 1):
                     obj.setDate(QDate.currentDate())
                 obj.setSelectedSection(QDateEdit.MonthSection)
         elif event.type() == event.Type.FocusOut:
+            # Card number focus-out: autofill account only if none picked
+            if obj is self.inputs.get("/CardNumber") and not getattr(self, "current_account", ""):
+                card = obj.text().strip()
+                if card:
+                    for name, data in self.globs.ledger.items():
+                        if card in data.get("associated_cards", []):
+                            self.current_account = name
+                            self._refresh_account_button()
+                            logging.debug(f"Card {card} -> account {name}")
+                            break
             if obj is self.inputs.get("/Counterparty") and obj.text().strip():
                 self._solidify_counterparty(obj)
             label = self.field_labels.get(obj)
             if label:
                 label.setStyleSheet("color: #bbbbbb; font-size: 13px; font-weight: 600; border: none;")
         return super().eventFilter(obj, event)
+
+    def _commit_ledger_transaction(self, new_meta):
+        """Upsert this transaction into ledger[account] by UUID. Sign carried on amount."""
+        account = getattr(self, "current_account", "")
+        if not account:
+            return  # No account picked: file stays mailbox-only
+        accounts = self.globs.ledger
+        account_data = accounts.setdefault(account, {})
+        txn_list = account_data.setdefault("transactions", [])
+
+        # Signed amount: expense is negative so totals are just sums
+        try:
+            amount = float(new_meta.get("/Amount", "0").replace(",", ""))
+        except ValueError:
+            amount = 0.0
+        if new_meta.get("/TransactionType") == "Expense":
+            amount = -abs(amount)
+
+        # ISO date for clean sorting forever (editor stores MM-dd-yy)
+        iso_date = ""
+        qdate = self.inputs["/Date"].date()
+        if qdate.isValid() and qdate != QDate(1900, 1, 1):
+            iso_date = qdate.toString("yyyy-MM-dd")
+
+        record = {
+            "uuid": new_meta.get("/UUID", ""),
+            "date": iso_date,
+            "amount": amount,
+            "counterparty": new_meta.get("/Counterparty", ""),
+            "category": new_meta.get("/Category", ""),
+            "subcategory": new_meta.get("/Subcategory", ""),
+            "description": new_meta.get("/Description", ""),
+            "card_number": new_meta.get("/CardNumber", ""),
+            "invoice_number": new_meta.get("/InvoiceNumber", ""),
+            "net_terms": new_meta.get("/Net", ""),
+            "tax": new_meta.get("/Tax", ""),
+        }
+
+        # Upsert: replace same-UUID entry, else append (edit vs. new)
+        for i, txn in enumerate(txn_list):
+            if txn.get("uuid") == record["uuid"]:
+                txn_list[i] = record
+                break
+        else:
+            txn_list.append(record)
+
+        save_ledger(self.globs)
+
+        # Refresh the transactions page
+        if hasattr(self.globs, 'transactions_page'):
+            self.globs.transactions_page.refresh()
+
+        logging.info(f"Ledger updated: {record['uuid'][:8]} in {account}")
 
     def _format_amount_live(self, edit):
         """Live formatting: reject bad chars, enforce 2 decimals, insert commas."""
@@ -699,6 +876,18 @@ class TransactionEditor(QWidget):
         sheet_name = self.globs.file_identity.get(self.current_filename)
         if sheet_name:
             new_meta["/Sheet"] = sheet_name
+
+        # Account is picked via the pill, not an input widget
+        if getattr(self, "current_account", ""):
+            new_meta["/Account"] = self.current_account
+            new_meta["/TransactionType"] = \
+            "Expense" if self.type_toggle.is_expense() else "Income"
+
+        # Teach the ledger: this card belongs to this account
+        card = new_meta.get("/CardNumber", "").strip()
+        account = new_meta.get("/Account", "").strip()
+        if card and account:
+            self._sync_card_to_account(account, card)
 
         # Auto-add new counterparty
         counterparty = new_meta.get("/Counterparty", "").strip()
@@ -794,6 +983,7 @@ class TransactionEditor(QWidget):
                     meta.pop(key, None)
             meta.update(new_meta)
             ensure_uuid(meta)
+            new_meta["/UUID"] = meta["/UUID"]
             writer.add_metadata(meta)
 
             # Rename file
@@ -808,7 +998,10 @@ class TransactionEditor(QWidget):
                         f"Original left behind (locked): {self.current_filename}")
                 self.globs.file_identity[new_name] = self.globs.file_identity.pop(self.current_filename, "Sheet")
                 self.current_filename = new_name
-            
+
+            # Ledger is the budgeting system of record
+            self._commit_ledger_transaction(new_meta)
+
             # One-click mode: also enter to spreadsheet and archive
             if getattr(self.globs, 'simple_entry', False):
                 parse_spreadsheet(self.globs, [self.current_filename])
@@ -825,6 +1018,77 @@ class TransactionEditor(QWidget):
 
         except Exception as e:
             logging.error(f"Save failed for {self.current_filename}: {e}")
+
+
+class _TypeToggle(QWidget):
+    """Segmented '— Expense | + Income' switch with a sliding highlight."""
+
+    toggled = Signal(bool)  # True = expense
+
+    def __init__(self, parent=None):
+        super().__init__(parent)
+        self.setFixedSize(270, 34)
+        self.setCursor(Qt.PointingHandCursor)
+        self._pos = 0.0  # 0 = expense, 1 = income
+        self._anim = QPropertyAnimation(self, b"slidePos", self)
+        self._anim.setDuration(160)
+        self._anim.setEasingCurve(QEasingCurve.OutCubic)
+
+    def get_slide_pos(self):
+        return self._pos
+
+    def set_slide_pos(self, value):
+        self._pos = value
+        self.update()
+
+    slidePos = Property(float, get_slide_pos, set_slide_pos)
+
+    def is_expense(self):
+        return self._pos < 0.5
+
+    def set_expense(self, expense, animate=True):
+        target = 0.0 if expense else 1.0
+        self._anim.stop()
+        self._anim.setStartValue(self._pos)
+        self._anim.setEndValue(target)
+        if animate:
+            self._anim.start()
+        else:
+            self._pos = target
+            self.update()
+
+    def mousePressEvent(self, event):
+        # Decide from the click side FIRST, then emit the intended state
+        expense = event.position().x() < self.width() / 2
+        self.set_expense(expense)
+        self.toggled.emit(expense)
+
+    def paintEvent(self, event):
+        p = QPainter(self)
+        p.setRenderHint(QPainter.Antialiasing)
+        w, h = self.width(), self.height()
+        # Track
+        p.setPen(QPen(QColor("#505055"), 1))
+        p.setBrush(QColor("#26262a"))
+        p.drawRoundedRect(0, 0, w, h, 17, 17)
+        # Sliding highlight
+        hx = self._pos * (w / 2 - 2)
+        accent = QColor("#e74c3c") if self.is_expense() else QColor("#3498db")
+        p.setPen(QPen(accent, 1))
+        p.setBrush(QColor("#3d2d30") if self.is_expense() else QColor("#28323d"))
+        p.drawRoundedRect(2 + hx, 2, w / 2 - 4, h - 4, 15, 15)
+        # Labels
+        f = p.font()
+        f.setPointSize(9)
+        f.setBold(True)
+        p.setFont(f)
+        expense_color = QColor("#dddddd") if self.is_expense() else QColor("#777777")
+        income_color = QColor("#777777") if self.is_expense() else QColor("#dddddd")
+        p.setPen(expense_color)
+        p.drawText(QRect(0, 0, w // 2, h), Qt.AlignCenter, "- Expense")
+        p.setPen(income_color)
+        p.drawText(QRect(w // 2, 0, w // 2, h), Qt.AlignCenter, "+ Income")
+        p.end()
 
 
 class _OptionsPopup(QWidget):
@@ -870,6 +1134,65 @@ class _OptionsPopup(QWidget):
         layout.addWidget(self.check)
 
         main_layout.addWidget(container)
+
+
+class _AccountPickerPopup(QWidget):
+    """Floating menu listing ledger accounts."""
+
+    def __init__(self, globs, on_pick, parent=None):
+        super().__init__(parent)
+        self.on_pick = on_pick
+        self.setWindowFlags(Qt.Popup | Qt.FramelessWindowHint)
+        self.setAttribute(Qt.WA_TranslucentBackground)
+        self.setFixedWidth(220)
+
+        container = QFrame()
+        container.setStyleSheet("""
+            QFrame {
+                background-color: #2d2d30;
+                border: 1px solid #444;
+                border-radius: 8px;
+            }
+        """)
+
+        main_layout = QVBoxLayout(self)
+        main_layout.setContentsMargins(0, 0, 0, 0)
+
+        layout = QVBoxLayout(container)
+        layout.setContentsMargins(12, 12, 12, 12)
+        layout.setSpacing(4)
+
+        title = QLabel("Assign to Account")
+        title.setStyleSheet(
+            "color: white; font-size: 13px; font-weight: bold;"
+            "margin-bottom: 4px; border: none;")
+        layout.addWidget(title)
+
+        for name in globs.ledger.keys():
+            row = QFrame()
+            row.setFixedHeight(34)
+            row.setCursor(Qt.PointingHandCursor)
+            row.setStyleSheet("""
+                QFrame { background-color: transparent; border-radius: 4px; }
+                QFrame:hover { background-color: #3a3a40; }
+            """)
+            row_layout = QHBoxLayout(row)
+            row_layout.setContentsMargins(8, 4, 8, 4)
+            label = QLabel(name)
+            label.setStyleSheet(
+                "color: white; font-size: 13px;"
+                "background-color: transparent; border: none;")
+            row_layout.addWidget(label)
+            row_layout.addStretch()
+            row.mousePressEvent = lambda event, n=name: self._pick(n)
+            layout.addWidget(row)
+
+        layout.addStretch()
+        main_layout.addWidget(container)
+
+    def _pick(self, name):
+        self.on_pick(name)
+        self.close()
 
 
 class _SheetPickerPopup(QWidget):

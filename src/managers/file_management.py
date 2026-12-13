@@ -377,9 +377,6 @@ def send_to_trash(globs, file_list=None):
                 errors.append(f"{os.path.basename(file_path)}: {str(e)}")
                 logging.error(f"Failed to delete {file_path}: {e}")
 
-    # Refresh UI
-    globs.update_file_counts()
-
     # Feedback
     if trashed_count == len(file_list):
         show_toast(globs,

@@ -162,8 +162,8 @@ def create_sidebar(globs):
     """)
 
     # Define Folders
-    folders = ["Inbox", "Transactions", "Budget", "Insights", "Trash"]  # Eventual stack
-    folders = ["Inbox", "Accounts", "Budget"]
+    folders = ["Inbox", "Transactions", "Accounts", "Budget", "Insights", "Trash"]  # Eventual stack
+    folders = ["Inbox", "Transactions", "Accounts", "Budget"]
     for folder in folders:
         item = QListWidgetItem(folder)
         item.setData(Qt.UserRole, folder.lower()) # Store key
@@ -216,6 +216,9 @@ def on_folder_click(item, globs):
     elif folder_key == 'accounts':
         globs.page_stack.setCurrentWidget(globs.accounts_page)
         return
+    elif folder_key == 'transactions':
+        globs.page_stack.setCurrentWidget(globs.transactions_page)
+        return
     elif folder_key == 'insights':
         return  # Not implemented yet
     elif folder_key == 'trash':
@@ -227,8 +230,6 @@ def on_folder_click(item, globs):
 
     if folder_key == 'inbox':
         globs.current_folder = globs.inbox
-    elif folder_key == 'transactions':
-        return  # Not implemented yet
     else:
         return
 
