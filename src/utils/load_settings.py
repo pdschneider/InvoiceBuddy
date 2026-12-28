@@ -249,10 +249,13 @@ def load_categories():
         return {}
 
 
-def load_ledger():
+def load_ledger(globs):
     """Load accounts and transactions from ledger.json."""
     try:
-        file_path = os.path.normpath(load_data_path("local", "ledger.json"))
+        if globs.ledger_path and os.path.isfile(globs.ledger_path):
+            file_path = globs.ledger_path 
+        else:
+            file_path = os.path.normpath(load_data_path("local", "ledger.json"))
         with open(file_path, 'r') as f:
             return json.load(f)
     except FileNotFoundError:

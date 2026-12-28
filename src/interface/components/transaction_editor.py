@@ -475,6 +475,12 @@ class TransactionEditor(QWidget):
             # Account pill: comes from metadata, not a field widget
             self.current_account = str(meta.get("/Account") or "")
             self._refresh_account_button()
+
+            # Refresh Account pill with proper value from card number
+            self.current_account = str(meta.get("/Account") or "")
+            self._refresh_account_button()
+            self._resolve_account_from_card()
+
         except Exception as e:
             logging.warning(f"Could not load metadata from {self.current_filename}: {e}")
 
@@ -715,15 +721,8 @@ class TransactionEditor(QWidget):
                 obj.setSelectedSection(QDateEdit.MonthSection)
         elif event.type() == event.Type.FocusOut:
             # Card number focus-out: autofill account only if none picked
-            if obj is self.inputs.get("/CardNumber") and not getattr(self, "current_account", ""):
-                card = obj.text().strip()
-                if card:
-                    for name, data in self.globs.ledger.items():
-                        if card in data.get("associated_cards", []):
-                            self.current_account = name
-                            self._refresh_account_button()
-                            logging.debug(f"Card {card} -> account {name}")
-                            break
+            if obj is self.inputs.get("/CardNumber"):
+                self._resolve_account_from_card()
             if obj is self.inputs.get("/Counterparty") and obj.text().strip():
                 self._solidify_counterparty(obj)
             label = self.field_labels.get(obj)
@@ -858,6 +857,20 @@ class TransactionEditor(QWidget):
             edit.blockSignals(True)
             edit.setText(formatted)
             edit.blockSignals(False)
+
+    def _resolve_account_from_card(self):
+        """Fill current_account from the card number if no account is picked yet."""
+        if getattr(self, "current_account", ""):
+            return
+        card = self.inputs["/CardNumber"].text().strip()
+        if not card:
+            return
+        for name, data in self.globs.ledger.items():
+            if card in data.get("associated_cards", []):
+                self.current_account = name
+                self._refresh_account_button()
+                logging.debug(f"Card {card} -> account {name}")
+                break
 
     def save_transaction(self):
         """Write all field values to PDF metadata and regenerate filename."""

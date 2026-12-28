@@ -118,8 +118,13 @@ This document lists every currently supported company with its **full official/l
 ## Tax Services
 - H&R Block
 
-## Retail, Consumer & Other Brands
+# Medical
+- CanadianPharmacyStore.com
+- RAYUS Radiology
+- Northwest Clinical Pathology
+- Skagit Regional Health
 
+## Retail, Consumer & Other Brands
 - Amazon
 - Barnes & Noble Booksellers
 - Best Buy Co., Inc.
@@ -166,6 +171,9 @@ This document lists every currently supported company with its **full official/l
 - Petco Animal Supplies, Inc.
 - Chops Lynnwood
 - New Balance
+- McDonald's
+- Wishes, LLC
+- Carl’s Jr. Restaurants LLC
 
 ## Miscellaneous / Technology & Services
 
@@ -225,11 +233,10 @@ This document lists every currently supported company with its **full official/l
 - Everett Community College Bookstore
 - Daily Journal of Commerce
 - GoFundMe Inc.
-- RAYUS Radiology
 
 ---
 
-**Last updated**: October 2026
+**Last updated**: December 2026
 
 **Missing a company?**  
 Open a [GitHub](https://github.com/pdschneider/InvoiceBuddy) issue and attach a sample invoice (with any personal information redacted).

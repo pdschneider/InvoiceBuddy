@@ -1,10 +1,10 @@
-invoice-buddy (0.4.0-beta) unstable; urgency=high
+invoice-buddy (0.4.0) stable; urgency=high
 
   * [New] The new Transactions Page allows viewing of past transactions in one place
-  * [New] New counterparties: Cooler Gaskets, Tacoma-Pierce County Health Department, Quick Response Fire Supply LLC, Everett Steel
+  * [New] New counterparties: Cooler Gaskets, Tacoma-Pierce County Health Department, Quick Response Fire Supply LLC, Everett Steel, McDonald's, CanadianPharmacyStore.com, Northwest Clinical Pathology, Skagit Regional Health, Wishes, Carl’s Jr. Restaurants LLC
   * [New] Account is now selectable in the transaction editor and automatically detected based on card number
   * [New] Transactions can now be labeled as income or expense
-  * [New] Transaction information now saves to an internal ledger file
+  * [New] Transaction information now saves to an internal ledger file, path configurable in settings
   * [New] Debian builds now have their own internal changelog
   * [New] The updater has been improved with in-app downloads, a progress bar, and various other UI improvements
   * [Changed] Various UI improvements
@@ -12,10 +12,11 @@ invoice-buddy (0.4.0-beta) unstable; urgency=high
   * [Changed] Log files are now always created with correct permissions on Linux
   * [Changed] Updated dependencies
   * [Fixed] Fixed bug preventing the inbox view from being updated after deleting files
+  * [Fixed] Account pill now properly fills based on card number when opening the transaction editor
   * [Fixed] Fixed major bug preventing the app updater from launching on Linux
   * [Security] App updates now verify checksums on download, deleting the file if corrupted or not the correct file, and guarding against Man in the Middle attacks
 
- -- ('Phillip Schneider',) <bugs@phillipplays.com>  Mon, 21 Dec 2026 00:00:00 +0000
+ -- ('Phillip Schneider',) <bugs@phillipplays.com>  Sun, 27 Dec 2026 00:00:00 +0000
 
 invoice-buddy (0.3.6) stable; urgency=high
 

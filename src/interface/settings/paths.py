@@ -61,6 +61,34 @@ def create_paths_settings_tab(globs):
     layout.addLayout(inbox_entry_layout)
     inbox_entry_layout.setSpacing(0)
 
+    # Ledger Entry Box
+    ledger_entry_layout = QHBoxLayout()
+
+    ledger_label = QLabel("Ledger")
+    ledger_label.setFixedWidth(110)
+    ledger_label.setAlignment(Qt.AlignLeft | Qt.AlignVCenter)
+    ledger_label.setStyleSheet("color: #c8c8c8; font-size: 13px; font-weight: 700; border: none;")
+    ledger_entry_layout.addWidget(ledger_label)
+
+    globs.ledger_entry_box = QLineEdit()
+    if globs.ledger_path:
+        globs.ledger_entry_box.setPlaceholderText(globs.ledger_path)
+    else:
+        globs.ledger_entry_box.setPlaceholderText(os.path.normpath(load_data_path("local", "ledger.json")))
+    globs.ledger_entry_box.setStyleSheet(dark.line_edit_attached)
+    attach_focus_label(ledger_label, globs.ledger_entry_box)
+    ledger_entry_layout.addWidget(globs.ledger_entry_box)
+
+    ledger_browse = QPushButton()
+    ledger_browse.setText("Browse")
+    ledger_browse.setStyleSheet(dark.browse_button_attached)
+    ledger_browse.clicked.connect(lambda: browse_directory(globs, globs.ledger_entry_box))
+    ledger_entry_layout.addWidget(ledger_browse)
+    ledger_browse.setFixedWidth(150)
+
+    layout.addLayout(ledger_entry_layout)
+    ledger_entry_layout.setSpacing(0)
+
     # Archive Entry Box
     archive_entry_layout = QHBoxLayout()
 

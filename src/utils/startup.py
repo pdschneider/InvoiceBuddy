@@ -266,6 +266,10 @@ def setup_paths():
             data["sources"]["workbook"] = ""
             changed = True
             logging.info(f"Added missing 'workbook' under sources")
+        if "ledger" not in data.get("sources", {}):
+            data["sources"]["ledger"] = ""
+            changed = True
+            logging.info(f"Added missing 'ledger' under sources")
         if "archive" not in data.get("sources", {}):
             data["sources"]["archive"] = ""
             changed = True
@@ -283,6 +287,11 @@ def setup_paths():
             data["sources"]["inbox"] = ""
             changed = True
             logging.info(f"Sanitizing incorrect path 'inbox'")
+        if data["sources"]["ledger"] and not os.path.exists(data["sources"]["ledger"]):
+            logging.warning(f"Ledger is not a valid path.")
+            data["sources"]["ledger"] = ""
+            changed = True
+            logging.info(f"Sanitizing incorrect path 'ledger'")
         if data["sources"]["workbook"] and not os.path.exists(data["sources"]["workbook"]):
             logging.warning(f"Workbook is not a valid path.")
             data["sources"]["workbook"] = ""
@@ -300,6 +309,11 @@ def setup_paths():
                 load_data_path("local", "Inbox"))
             changed = True
             logging.info("Blank inbox path defaulted")
+        if not data["sources"]["ledger"]:
+            data["sources"]["ledger"] = os.path.normpath(
+                load_data_path("local", "ledger.json"))
+            changed = True
+            logging.info("Blank ledger path defaulted")
         if not data["sources"]["archive"]:
             data["sources"]["archive"] = os.path.normpath(
                 load_data_path("local", "Archive"))

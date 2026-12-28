@@ -67,6 +67,7 @@ class Globs:
         self.selected_file = None
         self.place_curtain = None
         self.reconnect_observers = None
+        self.ledger_entry_box = None
 
         # Pages
         self.page_stack = None
@@ -166,7 +167,7 @@ class Globs:
 
     def refresh_ledger(self):
         """Refreshes the ledger from ledger json file."""
-        ledger = load_ledger()
+        ledger = load_ledger(self)
         self.ledger = ledger.get("accounts", {})
 
     def refresh_globs(self):
@@ -195,6 +196,7 @@ class Globs:
         # Paths
         self.inbox = sources.get("inbox", "")
         self.workbook = sources.get("workbook", "")
+        self.ledger_path = sources.get("ledger", "")
         self.archive = sources.get("archive", "")
 
         # Variables not stored directly in a file

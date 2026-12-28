@@ -48,6 +48,14 @@ def save_qt_settings(globs):
         except Exception as e:
             logging.error(f"Unable to make archive path due to: {e}")
 
+    # Read Ledger Path
+    if str(globs.ledger_entry_box.text()):
+        new_ledger = str(globs.ledger_entry_box.text())
+    elif globs.ledger_path:
+        new_ledger = globs.ledger_path
+    else:
+        new_ledger = str(globs.ledger_entry_box.placeholderText())
+
     # Update the globs object immediately
     globs.github_check = new_github_check
     globs.beta = new_beta
@@ -55,6 +63,7 @@ def save_qt_settings(globs):
     globs.default_printer = new_printer
     globs.logging_level = new_logging_level
     globs.inbox = new_inbox
+    globs.ledger_path = new_ledger
     globs.archive = new_archive
 
     # Load current settings to merge with new values
@@ -71,6 +80,7 @@ def save_qt_settings(globs):
     # Load current paths to merge with new values
     current_paths, current_buddies = load_paths()
     current_paths["inbox"] = new_inbox
+    current_paths["ledger"] = new_ledger
     current_paths["archive"] = new_archive
 
     # Gather buddy entries from Qt UI
@@ -132,6 +142,9 @@ def save_qt_settings(globs):
     # Clear text boxes and update placeholders to show saved values
     globs.inbox_entry_box.clear()
     globs.inbox_entry_box.setPlaceholderText(globs.inbox)
+
+    globs.ledger_entry_box.clear()
+    globs.ledger_entry_box.setPlaceholderText(globs.ledger_path)
 
     globs.archive_entry_box.clear()
     globs.archive_entry_box.setPlaceholderText(globs.archive)
@@ -211,7 +224,10 @@ def save_categories(globs):
 def save_ledger(globs):
     """Saves ledger to ledger.json file"""
     try:
-        file_path = load_data_path("local", "ledger.json")
+        if globs.ledger_path and os.path.isfile(globs.ledger_path):
+            file_path = globs.ledger_path
+        else:
+            file_path = load_data_path("local", "ledger.json")
         with open(file_path, 'w') as f:
             json.dump({"accounts": globs.ledger}, f, indent=2)
     except Exception as e:

@@ -2,16 +2,16 @@
 
 All notable changes to **Invoice Buddy** will be located in this file.
 
-## [0.4.0-beta] - 2026-12-21
+## [0.4.0] - 2026-12-27
 
 This update adds a brand new transactions page! You can now view a list of transactions by account as well as see the total balance in your account to compare to your bank statements.
 
 ### 🌟 New
 - The new Transactions Page allows viewing of past transactions in one place
-- New counterparties: Cooler Gaskets, Tacoma-Pierce County Health Department, Quick Response Fire Supply LLC, Everett Steel
+- New counterparties: Cooler Gaskets, Tacoma-Pierce County Health Department, Quick Response Fire Supply LLC, Everett Steel, McDonald's, CanadianPharmacyStore.com, Northwest Clinical Pathology, Skagit Regional Health, Wishes, Carl’s Jr. Restaurants LLC
 - Account is now selectable in the transaction editor and automatically detected based on card number
 - Transactions can now be labeled as income or expense
-- Transaction information now saves to an internal ledger file
+- Transaction information now saves to an internal ledger file, path configurable in settings
 - Debian builds now have their own internal changelog
 - The updater has been improved with in-app downloads, a progress bar, and various other UI improvements
 
@@ -23,6 +23,7 @@ This update adds a brand new transactions page! You can now view a list of trans
 
 ### 🛠️ Fixed
 - Fixed bug preventing the inbox view from being updated after deleting files
+- Account pill now properly fills based on card number when opening the transaction editor
 - Fixed major bug preventing the app updater from launching on Linux
 
 ### 🔒 Security

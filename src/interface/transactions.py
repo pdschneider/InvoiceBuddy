@@ -1,10 +1,11 @@
 # src.interface.transactions
 from PySide6.QtWidgets import (
     QWidget, QVBoxLayout, QScrollArea, QFrame, QLabel, QListView,
-    QTabWidget, QTabBar, QStyledItemDelegate, QStyle
+    QTabWidget, QTabBar, QStyledItemDelegate, QStyle, QHBoxLayout
 )
-from PySide6.QtCore import QAbstractListModel, Qt, QModelIndex
+from PySide6.QtCore import QAbstractListModel, Qt, QModelIndex, QSize
 from PySide6.QtGui import QPainter, QColor
+from datetime import datetime
 from src.interface.styles import dark
 
 
@@ -37,30 +38,49 @@ class TransactionsModel(QAbstractListModel):
         for r in self._master:
             net += r["txn"].get("amount", 0)
             self._totals[r["txn"].get("uuid")] = net
+
         self._master.reverse()
         self.apply_filter(getattr(self, "filter_account", "All"))
+
+    def _group(self, rows):
+        """Build header + txn rows, newest month first. rows must be newest-first."""
+        out = []
+        current_month = None
+        for r in rows:
+            month_key = r["txn"].get("date", "")[:7]
+            if month_key != current_month:
+                current_month = month_key
+                out.append({"type": "header", "month": month_key})
+            out.append({"type": "txn", **r})
+        return out
 
     def apply_filter(self, account_name):
         self.beginResetModel()
         self.filter_account = account_name
         if account_name != "All":
-            self._rows = [r for r in self._master if r["account"] == account_name]
+            filtered = [r for r in self._master if r["account"] == account_name]
         else:
-            self._rows = self._master
+            filtered = self._master
+        self._rows = self._group(filtered)
         self.endResetModel()
 
     def rowCount(self, parent=QModelIndex()):
         return len(self._rows)
 
     def data(self, index, role=Qt.DisplayRole):
-        if role == Qt.DisplayRole and index.isValid():
+        if index.isValid():
             row = self._rows[index.row()]
-            txn = row["txn"]
-            date = txn.get("date", "?")
-            party = txn.get("counterparty", "?")
-            if len(party) > 30:
-                party = party[:29] + "…"
-            return f'{date:<12}{party:<30}${abs(txn.get("amount", 0)):,.2f}'
+            if role == Qt.SizeHintRole and row.get("type") == "header":
+                return QSize(0, 40)
+            if role == Qt.DisplayRole:
+                if row["type"] == "header":
+                    return row["month"]
+                txn = row["txn"]
+                date = txn.get("date", "?")
+                party = txn.get("counterparty", "?")
+                if len(party) > 30:
+                    party = party[:29] + "…"
+                return f'{date:<12}{party:<30}${abs(txn.get("amount", 0)):,.2f}'
         return None
 
 
@@ -68,26 +88,13 @@ class TransactionDelegate(QStyledItemDelegate):
     """Draws the Total/Balance value flush right on each row."""
 
     def paint(self, painter, option, index):
-        # Draw the normal row (date, counterparty, amount) as Qt would
-        super().paint(painter, option, index)
+        return  # index widgets handle all rendering now
 
-        model = index.model()
-        row = model._rows[index.row()]
-        txn = row["txn"]
-        label = "Total" if getattr(model, "filter_account", "All") == "All" else "Balance"
-        if label == "Total":
-            value = model._totals.get(txn.get("uuid"), 0)
-        else:
-            value = model._balances.get(txn.get("uuid"), 0)
-        text = f"[{label}: ${value:,.2f}]"
-
-        # Paint the items list
-        painter.save()
-        rect = option.rect
-        painter.setPen(QColor("white"))
-        painter.drawText(rect.adjusted(0, 0, -12, 0),
-                         Qt.AlignRight | Qt.AlignVCenter, text)
-        painter.restore()
+    def sizeHint(self, option, index):
+        row = index.model()._rows[index.row()]
+        if row.get("type") == "header":
+            return QSize(200, 40)
+        return QSize(200, 56)
 
 
 class TransactionsPage(QWidget):
@@ -113,24 +120,35 @@ class TransactionsPage(QWidget):
         self.model = TransactionsModel(self.globs)
         self.view = QListView()
         self.view.setModel(self.model)
+        self.view.verticalScrollBar().valueChanged.connect(self._apply_index_widgets)
+        self.model.modelReset.connect(self._apply_index_widgets)
         self.view.setItemDelegate(TransactionDelegate(self.view))
-        self.view.setStyleSheet("""
-            QListView { background-color: transparent; border: none; }
-            QListView::item {
-                color: white; font-size: 14px;
-                padding: 8px;
-                border-bottom: 1px solid #3a3a40;
-            }
-            QListView::item:selected { background-color: #3a3a3f; }
+        self.view.setStyleSheet(f"""
+            QListView {{ background-color: transparent; border: none; }}
+            QListView::item:selected {{ background-color: #3a3a3f; }}
+            {dark.scrollbar}
         """)
         layout.addWidget(self.view)
 
         # Adds All Accounts Tab
         self.tabs.addTab("All Accounts")
         self.rebuild_tabs()
+        self._apply_index_widgets()
         self.tabs.currentChanged.connect(self.on_tab_changed)
 
-        layout.addStretch()
+    def _apply_index_widgets(self):
+        self.view.setItemDelegate(TransactionDelegate(self.view))
+        for i, row in enumerate(self.model._rows):
+            idx = self.model.index(i)
+            if self.view.indexWidget(idx) is not None:
+                continue
+            if row.get("type") == "header":
+                label = QLabel(datetime.strptime(row["month"], "%Y-%m").strftime("%B %Y"))
+                label.setAlignment(Qt.AlignCenter)
+                label.setStyleSheet("color: #888; font-size: 13px; font-weight: 700; letter-spacing: 1px;")
+                self.view.setIndexWidget(idx, label)
+            else:
+                self.view.setIndexWidget(idx, TransactionRow(row, self.model))
 
     def rebuild_tabs(self):
         # Rebuild per-account tabs
@@ -145,3 +163,58 @@ class TransactionsPage(QWidget):
 
     def refresh(self):
         self.model.reload()
+
+
+class TransactionRow(QWidget):
+    """One ledger row: company + amount on top, category + date underneath."""
+
+    def __init__(self, row, model, parent=None):
+        super().__init__(parent)
+        txn = row["txn"]
+        self.setStyleSheet("background: transparent;")
+
+        layout = QHBoxLayout(self)
+        layout.setContentsMargins(12, 8, 12, 8)
+        layout.setSpacing(12)
+
+        # Left column: company / category · date
+        left = QVBoxLayout()
+        left.setSpacing(2)
+
+        company = QLabel(txn.get("counterparty", "?"))
+        company.setStyleSheet("color: white; font-size: 14px; font-weight: 700;")
+        company.setToolTip(company.text())  # tooltip only if elided — see note
+        left.addWidget(company)
+
+        category = txn.get("category", "")
+        subcategory = txn.get("subcategory", "")
+        cat_text = " · ".join(p for p in (category, subcategory) if p)
+        date = txn.get("date", "?")
+
+        sub_line = QLabel("  •  ".join(p for p in (cat_text, date) if p))
+        sub_line.setStyleSheet("color: #8a8a92; font-size: 12px;")
+        left.addWidget(sub_line)
+
+        layout.addLayout(left, 1)
+
+        # Right column: amount / total
+        right = QVBoxLayout()
+        right.setSpacing(2)
+
+        amount = txn.get("amount", 0)
+        amount_label = QLabel(f"${amount:,.2f}" if amount < 0 else f"+${amount:,.2f}")
+        color = "#ff6b6b" if amount < 0 else "#2ecc71"
+        amount_label.setStyleSheet(
+            f"color: {color}; font-size: 16px; font-weight: 700;")
+        amount_label.setAlignment(Qt.AlignRight)
+        right.addWidget(amount_label)
+
+        label = "Total" if getattr(model, "filter_account", "All") == "All" else "Balance"
+        value = (model._totals if label == "Total" else model._balances).get(
+            txn.get("uuid"), 0)
+        total_label = QLabel(f"{label}: ${value:,.2f}")
+        total_label.setStyleSheet("color: #6a6a72; font-size: 11px;")
+        total_label.setAlignment(Qt.AlignRight)
+        right.addWidget(total_label)
+
+        layout.addLayout(right)
