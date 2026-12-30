@@ -29,6 +29,10 @@ from src.interface.components.bug_report import (
     create_report_panel,
     toggle_report_panel
 )
+from src.interface.components.quick_entry import (
+    create_quick_entry_panel,
+    toggle_quick_entry_panel
+)
 from src.interface.components.docs import create_docs_panel
 from src.interface.components.transaction_editor import TransactionEditor
 from src.interface.transactions import TransactionsPage
@@ -396,6 +400,9 @@ def create_qt_interface(globs):
     # Report Panel
     create_report_panel(globs)
 
+    # Quick Entry Panel
+    create_quick_entry_panel(globs)
+
     # Docs Panel
     try:
         create_docs_panel(globs)
@@ -431,9 +438,12 @@ def create_qt_interface(globs):
         if hasattr(globs, 'about_panel') and globs.about_panel.isVisible():
             globs.about_panel.hide()
         if hasattr(globs, 'report_panel') and globs.report_panel.isVisible():
-                    globs.report_panel.hide()
+            globs.report_panel.hide()
         if hasattr(globs, 'docs_panel') and globs.docs_panel.isVisible():
-                    globs.docs_panel.hide()
+            globs.docs_panel.hide()
+        if hasattr(globs, 'quick_entry_panel') and globs.quick_entry_panel.isVisible():
+            globs.quick_entry_panel.hide()
+            globs.quick_reset_form()
         globs.dim_overlay.hide()
 
     dim_overlay.mousePressEvent = close_all_panels
@@ -539,7 +549,8 @@ def create_qt_interface(globs):
         globs.dim_overlay.move(0, tb_h)
 
         for panel_attr in ['settings_panel', 'changelog_panel',
-                           'about_panel', 'report_panel', 'docs_panel']:
+                           'about_panel', 'report_panel', 'docs_panel',
+                           'quick_entry_panel']:
             panel = getattr(globs, panel_attr, None)
             if panel and panel.isVisible():
 

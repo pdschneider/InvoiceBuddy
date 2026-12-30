@@ -7,6 +7,7 @@ from PySide6.QtCore import QAbstractListModel, Qt, QModelIndex, QSize
 from PySide6.QtGui import QPainter, QColor
 from datetime import datetime
 from src.interface.styles import dark
+from src.interface.components.quick_entry import toggle_quick_entry_panel
 
 
 class TransactionsModel(QAbstractListModel):
@@ -171,11 +172,24 @@ class TransactionRow(QWidget):
     def __init__(self, row, model, parent=None):
         super().__init__(parent)
         txn = row["txn"]
+        self._hovered = False
+        self.setAttribute(Qt.WA_Hover, True)
         self.setStyleSheet("background: transparent;")
+
+        # Show each row is clickable
+        self.txn = txn
+        self.account = row["account"]
+        self.model = model
+        self.setCursor(Qt.PointingHandCursor)
 
         layout = QHBoxLayout(self)
         layout.setContentsMargins(12, 8, 12, 8)
         layout.setSpacing(12)
+
+        self.txn = txn
+        self.account = row["account"]
+        self.model = model
+        self.setCursor(Qt.PointingHandCursor)
 
         # Left column: company / category · date
         left = QVBoxLayout()
@@ -186,9 +200,20 @@ class TransactionRow(QWidget):
         company.setToolTip(company.text())  # tooltip only if elided — see note
         left.addWidget(company)
 
-        category = txn.get("category", "")
-        subcategory = txn.get("subcategory", "")
-        cat_text = " · ".join(p for p in (category, subcategory) if p)
+        # Handle splits
+        cat_text = ""
+        splits = txn.get("split") or []
+        if splits:
+            labels = []
+            for s in splits:
+                label = " · ".join(p for p in (s.get("category", ""), s.get("subcategory", "")) if p)
+                if label and label not in labels:
+                    labels.append(label)
+            cat_text = ", ".join(labels)
+        else:
+            category = txn.get("category", "")
+            subcategory = txn.get("subcategory", "")
+            cat_text = " · ".join(p for p in (category, subcategory) if p)
         date = txn.get("date", "?")
 
         sub_line = QLabel("  •  ".join(p for p in (cat_text, date) if p))
@@ -218,3 +243,23 @@ class TransactionRow(QWidget):
         right.addWidget(total_label)
 
         layout.addLayout(right)
+
+    def mousePressEvent(self, event):
+        if event.button() == Qt.LeftButton:
+            toggle_quick_entry_panel(
+                self.model.globs,
+                editing=(self.account, self.txn.get("uuid")))
+
+    def enterEvent(self, event):
+        self._hovered = True
+        self.update()
+
+    def leaveEvent(self, event):
+        self._hovered = False
+        self.update()
+
+    def paintEvent(self, event):
+        if self._hovered:
+            p = QPainter(self)
+            p.fillRect(self.rect(), QColor("#3d3d44"))
+            p.end()

@@ -174,6 +174,7 @@ This document lists every currently supported company with its **full official/l
 - McDonald's
 - Wishes, LLC
 - Carl’s Jr. Restaurants LLC
+- Big 5 LLC
 
 ## Miscellaneous / Technology & Services
 

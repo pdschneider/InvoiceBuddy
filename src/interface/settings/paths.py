@@ -5,7 +5,7 @@ from PySide6.QtWidgets import (
 )
 from PySide6.QtCore import Qt, QEvent, QObject
 from src.utils.load_settings import load_data_path
-from src.managers.file_management import browse_directory
+from src.managers.file_management import browse_directory, browse_file
 from src.interface.styles import dark
 import os
 
@@ -82,7 +82,7 @@ def create_paths_settings_tab(globs):
     ledger_browse = QPushButton()
     ledger_browse.setText("Browse")
     ledger_browse.setStyleSheet(dark.browse_button_attached)
-    ledger_browse.clicked.connect(lambda: browse_directory(globs, globs.ledger_entry_box))
+    ledger_browse.clicked.connect(lambda: browse_file(globs, globs.ledger_entry_box, _type="data"))
     ledger_entry_layout.addWidget(ledger_browse)
     ledger_browse.setFixedWidth(150)
 

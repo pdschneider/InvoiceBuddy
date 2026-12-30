@@ -383,6 +383,17 @@ dark = SimpleNamespace(
             background-color: #303030;
         }
     """,
+    transaction_input_error = """
+        QLineEdit {
+            background-color: #2b2b2b; color: white;
+            border: 1px solid #e74c3c; border-radius: 10px;
+            padding: 0px 12px; font-size: 14px;
+        }
+        QLineEdit:focus {
+            border: 1px solid #e74c3c;
+            background-color: #303030;
+        }
+    """,
     field_label = """
         QLabel {
             color: #c8c8c8; font-size: 13px;
@@ -501,5 +512,20 @@ dark = SimpleNamespace(
             color: #2ecc71; border-color: #2ecc71;
         }
         QPushButton:pressed { color: #27ae60; }
+    """,
+    spin_box = """
+        QSpinBox {
+            background-color: #2b2b2b;
+            color: white;
+            border: 1px solid #505055;
+            border-radius: 10px;
+            padding: 4px 4px 4px 10px;
+            font-size: 13px;
+            min-width: 50px;
+            max-width: 80px;
+        }
+        QSpinBox:focus {
+            border: 1px solid #2ecc71;
+        }
     """
 )

@@ -364,7 +364,9 @@ def version_check(globs):
 
         # Check if this is the latest version
         if not globs.beta:
-            should_update = current_comp < latest_comp
+            # Stable channel: a beta of the same number still counts as an update
+            should_update = (current_comp < latest_comp) or \
+                            (current_comp == latest_comp and current_beta)
         else:
             # Beta users get next beta OR stable upgrade of same version number
             should_update = (current_comp < latest_comp) or \

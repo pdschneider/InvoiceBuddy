@@ -1,4 +1,21 @@
-invoice-buddy (0.4.0) stable; urgency=high
+invoice-buddy (0.4.1) stable; urgency=medium
+
+  * [New] Transactions can now be split between multiple budget categories
+  * [New] Adding, editing, and deleting transactions are now all available in the app
+  * [New] New counterparties: Big 5 LLC
+  * [Changed] Description added to more options in transaction editor
+  * [Changed] Improved USPS auto-name detection
+  * [Changed] Improved card number detection
+  * [Changed] Minor UI improvements
+  * [Changed] Updated dependencies
+  * [Fixed] Fixed major error preventing writing data to the spreadsheet
+  * [Fixed] Fixed updater bug preventing the app from finding new versions if upgrading from beta to stable
+  * [Fixed] File picker for ledger now correctly filters for .json files
+  * [Fixed] Card number visually updates account when linked
+
+ -- ('Phillip Schneider',) <bugs@phillipplays.com>  Wed, 30 Dec 2026 00:00:00 +0000
+
+invoice-buddy (0.4.0) stable; urgency=medium
 
   * [New] The new Transactions Page allows viewing of past transactions in one place
   * [New] New counterparties: Cooler Gaskets, Tacoma-Pierce County Health Department, Quick Response Fire Supply LLC, Everett Steel, McDonald's, CanadianPharmacyStore.com, Northwest Clinical Pathology, Skagit Regional Health, Wishes, Carl’s Jr. Restaurants LLC
@@ -18,7 +35,7 @@ invoice-buddy (0.4.0) stable; urgency=high
 
  -- ('Phillip Schneider',) <bugs@phillipplays.com>  Sun, 27 Dec 2026 00:00:00 +0000
 
-invoice-buddy (0.3.6) stable; urgency=high
+invoice-buddy (0.3.6) stable; urgency=medium
 
   * [New] Files not yet auto-named now do so automatically when dropped into the inbox folder and on app launch
   * [New] Users can not add accounts in the all new Accounts page
@@ -35,7 +52,7 @@ invoice-buddy (0.3.6) stable; urgency=high
 
  -- ('Phillip Schneider',) <bugs@phillipplays.com>  Thu, 12 Nov 2026 00:00:00 +0000
 
-invoice-buddy (0.3.5) stable; urgency=high
+invoice-buddy (0.3.5) stable; urgency=medium
 
   * [New] Budgeting page for adding categories
   * [New] New counterparties: Forensics Detectors, ABC Supply Co. inc., North Coast Electric
@@ -63,7 +80,7 @@ invoice-buddy (0.3.5) stable; urgency=high
 
  -- ('Phillip Schneider',) <bugs@phillipplays.com>  Wed, 04 Nov 2026 00:00:00 +0000
 
-invoice-buddy (0.3.4) stable; urgency=high
+invoice-buddy (0.3.4) stable; urgency=medium
 
   * [New] Filename writing can now be separated from column order
   * [New] Date input now has calendar view
@@ -83,7 +100,7 @@ invoice-buddy (0.3.4) stable; urgency=high
 
  -- ('Phillip Schneider',) <bugs@phillipplays.com>  Fri, 30 Oct 2026 00:00:00 +0000
 
-invoice-buddy (0.3.3) stable; urgency=high
+invoice-buddy (0.3.3) stable; urgency=medium
 
   * [New] New counterparties: Radwell International LLC
   * [New] Added transaction info entry page
@@ -100,7 +117,7 @@ invoice-buddy (0.3.3) stable; urgency=high
 
  -- ('Phillip Schneider',) <bugs@phillipplays.com>  Tue, 13 Oct 2026 00:00:00 +0000
 
-invoice-buddy (0.3.2) stable; urgency=high
+invoice-buddy (0.3.2) stable; urgency=medium
 
   * [New] New vendors: Bandcamp, Patreon, Southern Carlson, Central Welding Supply, Anderson Fireplace, Homesite, H&R Block, Everett Community College Bookstore, Daily Journal of Commerce, National Safety Inc, McMaster-Carr, GEICO Insurance Agency, GoFundMe Inc.
   * [New] Starter spreadsheets are now available for new users
@@ -127,7 +144,7 @@ invoice-buddy (0.3.2) stable; urgency=high
 
  -- ('Phillip Schneider',) <bugs@phillipplays.com>  Sat, 10 Oct 2026 00:00:00 +0000
 
-invoice-buddy (0.3.1) stable; urgency=high
+invoice-buddy (0.3.1) stable; urgency=medium
 
   * [Added] Added support for .ods files
   * [Added] New vendors: Grating Pacific, K-A General Construction, Safety Sign
@@ -152,7 +169,7 @@ invoice-buddy (0.3.1) stable; urgency=high
 
  -- ('Phillip Schneider',) <bugs@phillipplays.com>  Thu, 10 Sep 2026 00:00:00 +0000
 
-invoice-buddy (0.3.0) stable; urgency=high
+invoice-buddy (0.3.0) stable; urgency=medium
 
   * [Added] The new interface is now officially treated as the default interface
   * [Added] New in-app documentation (Windows-only for now - working on a Linux fix)
@@ -189,7 +206,7 @@ invoice-buddy (0.3.0) stable; urgency=high
 
  -- ('Phillip Schneider',) <bugs@phillipplays.com>  Wed, 02 Sep 2026 00:00:00 +0000
 
-invoice-buddy (0.2.9) stable; urgency=high
+invoice-buddy (0.2.9) stable; urgency=medium
 
   * [Added] 15 New Companies: City and Sign Electrical Services, Parts Town, Michaels Stores, Cuz Concrete Products Inc., Aerie, IHOP Restaurants LLC, Campus Gyros, Code Blue Corporation, Burger King Corporation, Global Industrial, Sport Clips, Petco Animal Supplies, Chops Lynnwood, Les Schwab Tire Center
   * [Added] View Codeberg button added to help menu
@@ -209,7 +226,7 @@ invoice-buddy (0.2.9) stable; urgency=high
 
  -- ('Phillip Schneider',) <bugs@phillipplays.com>  Thu, 20 Aug 2026 00:00:00 +0000
 
-invoice-buddy (0.2.8) stable; urgency=high
+invoice-buddy (0.2.8) stable; urgency=medium
 
   * [Added] Users can now choose a URL to add for later Google Sheets integration
   * [Added] New companies: Whidbey Coffee, Desktronic Trading US, Pilot Travel Centers LLC, Subway, Jiffy Lube International, Washington State Department of Ecology, Under Armour, TJ Maxx
@@ -227,7 +244,7 @@ invoice-buddy (0.2.8) stable; urgency=high
 
  -- ('Phillip Schneider',) <bugs@phillipplays.com>  Thu, 06 Aug 2026 00:00:00 +0000
 
-invoice-buddy (0.2.7) stable; urgency=high
+invoice-buddy (0.2.7) stable; urgency=medium
 
   * [Added] Added new companies: QFC, IdentoGo by IDEMIA
   * [Added] Added 'Changelog' panel accessible from the title bar under 'Help' in the new GUI
@@ -246,7 +263,7 @@ invoice-buddy (0.2.7) stable; urgency=high
 
  -- ('Phillip Schneider',) <bugs@phillipplays.com>  Tue, 07 Jul 2026 00:00:00 +0000
 
-invoice-buddy (0.2.6) stable; urgency=high
+invoice-buddy (0.2.6) stable; urgency=medium
 
   * [Added] Added companies: Rocket Mortgage, LLC
   * [Changed] Updated dependencies
@@ -258,7 +275,7 @@ invoice-buddy (0.2.6) stable; urgency=high
 
  -- ('Phillip Schneider',) <bugs@phillipplays.com>  Wed, 01 Jul 2026 00:00:00 +0000
 
-invoice-buddy (0.2.5) stable; urgency=high
+invoice-buddy (0.2.5) stable; urgency=medium
 
   * [Added] New companies added to database: Chick N Fries
   * [Added] Added togglable legacy mode
@@ -277,7 +294,7 @@ invoice-buddy (0.2.5) stable; urgency=high
 
  -- ('Phillip Schneider',) <bugs@phillipplays.com>  Sun, 14 Jun 2026 00:00:00 +0000
 
-invoice-buddy (0.2.4) stable; urgency=high
+invoice-buddy (0.2.4) stable; urgency=medium
 
   * [Added] Invoice Buddy is now pre-compiled to C, improving speed and reducing file size
   * [Added] New Companies: Chevron Corporation, Exxon Mobil Corporation, Precision Analytical Laboratories, Thai Go, Wendy's Restaurant, Great Clips, Inc.
@@ -294,7 +311,7 @@ invoice-buddy (0.2.4) stable; urgency=high
 
  -- ('Phillip Schneider',) <bugs@phillipplays.com>  Tue, 26 May 2026 00:00:00 +0000
 
-invoice-buddy (0.2.3) stable; urgency=high
+invoice-buddy (0.2.3) stable; urgency=medium
 
   * [Added] Tesseract and Popplar now come bundled on Windows, allowing seamless OCR
   * [Added] Users can now select whether the window loads in the same spot it was left on the screen last time
@@ -304,7 +321,7 @@ invoice-buddy (0.2.3) stable; urgency=high
 
  -- ('Phillip Schneider',) <bugs@phillipplays.com>  Fri, 08 May 2026 00:00:00 +0000
 
-invoice-buddy (0.2.2) stable; urgency=high
+invoice-buddy (0.2.2) stable; urgency=medium
 
   * [Added] Invoice Buddy is now available as a .deb on Linux
   * [Added] Added beta channel to separate stable vs feature-rich branches
@@ -316,7 +333,7 @@ invoice-buddy (0.2.2) stable; urgency=high
 
  -- ('Phillip Schneider',) <bugs@phillipplays.com>  Wed, 06 May 2026 00:00:00 +0000
 
-invoice-buddy (0.2.1) stable; urgency=high
+invoice-buddy (0.2.1) stable; urgency=medium
 
   * [Added] Added Tesseract check for Windows users to prompt for download if missing
   * [Added] Added optional update check on startup
@@ -330,7 +347,7 @@ invoice-buddy (0.2.1) stable; urgency=high
 
  -- ('Phillip Schneider',) <bugs@phillipplays.com>  Wed, 22 Apr 2026 00:00:00 +0000
 
-invoice-buddy (0.2.0) stable; urgency=high
+invoice-buddy (0.2.0) stable; urgency=medium
 
   * [Added] Added support for printing files from selected printer
   * [Added] New companies added to database: SSL.com, Seoul Bowl
@@ -343,7 +360,7 @@ invoice-buddy (0.2.0) stable; urgency=high
 
  -- ('Phillip Schneider',) <bugs@phillipplays.com>  Wed, 08 Apr 2026 00:00:00 +0000
 
-invoice-buddy (0.1.7) stable; urgency=high
+invoice-buddy (0.1.7) stable; urgency=medium
 
   * [Added] Built via Nuitka on Linux, dramatically speeding up performance
   * [Added] Full desktop integration for Windows
@@ -359,7 +376,7 @@ invoice-buddy (0.1.7) stable; urgency=high
 
  -- ('Phillip Schneider',) <bugs@phillipplays.com>  Thu, 02 Apr 2026 00:00:00 +0000
 
-invoice-buddy (0.1.6) stable; urgency=high
+invoice-buddy (0.1.6) stable; urgency=medium
 
   * [Added] Added app icon for windows users
   * [Added] Added XML file to AppImage for better Linux desktop integration
@@ -377,7 +394,7 @@ invoice-buddy (0.1.6) stable; urgency=high
 
  -- ('Phillip Schneider',) <bugs@phillipplays.com>  Tue, 24 Mar 2026 00:00:00 +0000
 
-invoice-buddy (0.1.5) stable; urgency=high
+invoice-buddy (0.1.5) stable; urgency=medium
 
   * [Added] Added dedicated changelog.md file
   * [Added] Python and Invoice Buddy versions now log at startup
@@ -405,7 +422,7 @@ invoice-buddy (0.1.5) stable; urgency=high
 
  -- ('Phillip Schneider',) <bugs@phillipplays.com>  Sun, 22 Mar 2026 00:00:00 +0000
 
-invoice-buddy (0.1.4) stable; urgency=high
+invoice-buddy (0.1.4) stable; urgency=medium
 
   * [Added] User can now choose the order autoname adds components to filenames
   * [Added] Added Credit Card Number component to auto-name
@@ -421,7 +438,7 @@ invoice-buddy (0.1.4) stable; urgency=high
 
  -- ('Phillip Schneider',) <bugs@phillipplays.com>  Fri, 20 Feb 2026 00:00:00 +0000
 
-invoice-buddy (0.1.3) stable; urgency=high
+invoice-buddy (0.1.3) stable; urgency=medium
 
   * [Added] The app now prompts to update the folder map as well as company map
   * [Changed] Spreadsheet settings are now housed in a scrollable frame
@@ -432,7 +449,7 @@ invoice-buddy (0.1.3) stable; urgency=high
 
  -- ('Phillip Schneider',) <bugs@phillipplays.com>  Sun, 15 Feb 2026 00:00:00 +0000
 
-invoice-buddy (0.1.2) stable; urgency=high
+invoice-buddy (0.1.2) stable; urgency=medium
 
   * [Added] User can now select from a set of icons to represent sheets
   * [Added] New icons added
@@ -443,7 +460,7 @@ invoice-buddy (0.1.2) stable; urgency=high
 
  -- ('Phillip Schneider',) <bugs@phillipplays.com>  Wed, 04 Feb 2026 00:00:00 +0000
 
-invoice-buddy (0.1.1) stable; urgency=high
+invoice-buddy (0.1.1) stable; urgency=medium
 
   * [Added] Added optional update for company map upon startup
   * [Changed] Switched to toast notifications for some messages
@@ -459,7 +476,7 @@ invoice-buddy (0.1.1) stable; urgency=high
 
  -- ('Phillip Schneider',) <bugs@phillipplays.com>  Tue, 03 Feb 2026 00:00:00 +0000
 
-invoice-buddy (0.1.0) stable; urgency=high
+invoice-buddy (0.1.0) stable; urgency=medium
 
   * [Added] Application runs through initial checks and cleans settings files if corrupted or missing values
   * [Added] Draws window in the center of the screen if saved screen dimensions are missing or 0

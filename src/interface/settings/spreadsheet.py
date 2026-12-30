@@ -6,7 +6,7 @@ from PySide6.QtWidgets import (
     QSpinBox, QComboBox, QFrame, QCheckBox
 )
 from PySide6.QtCore import Qt
-from PySide6.QtGui import QColor
+from PySide6.QtGui import QColor, QIntValidator
 from odf.opendocument import load
 from odf.table import Table
 from openpyxl import load_workbook
@@ -344,18 +344,6 @@ def _combo_style():
     """
 
 
-def _spin_style():
-    """Shared stylesheet for spin boxes."""
-    return """
-        QSpinBox {
-            background-color: #3a3a40; border: 1px solid #555;
-            border-radius: 4px; padding: 4px 8px; color: white; font-size: 12px;
-            min-width: 50px;
-        }
-        QSpinBox:focus { border: 1px solid #3498db; }
-    """
-
-
 def _label_style():
     """Shared stylesheet for field labels."""
     return "color: #aaa; font-size: 12px;"
@@ -528,26 +516,37 @@ def create_sheet_row(globs, idx, sheet):
     row_label.setStyleSheet(_label_style())
     line2.addWidget(row_label)
 
-    row_spin = NoScrollSpinBox()
-    row_spin.setRange(1, 50)
-    row_spin.setValue(sheet.get("first_row", 3))
-    row_spin.setStyleSheet(_spin_style())
-    row_spin.valueChanged.connect(lambda val, i=idx: on_field_changed(globs, i, "first_row", val))
-    line2.addWidget(row_spin)
+    row_input = QLineEdit()
+    row_input.setValidator(QIntValidator(1, 50, row_input))
+    row_input.setText(str(sheet.get("first_row", 3)))
+    row_input.setStyleSheet(dark.line_edit)
+    row_input.setFixedWidth(70)
+    def _commit_row(i=idx, w=row_input):
+        v = max(1, int(w.text() or 1))
+        w.setText(str(v))
+        on_field_changed(globs, i, "first_row", v)
+
+    row_input.editingFinished.connect(_commit_row)
+    line2.addWidget(row_input)
 
     # First Column
     col_label = QLabel("First Col:")
     col_label.setStyleSheet(_label_style())
     line2.addWidget(col_label)
 
-    col_spin = NoScrollSpinBox()
-    col_spin.setRange(1, 50)
-    col_spin.setValue(sheet.get("first_column", 1))
-    col_spin.setStyleSheet(_spin_style())
-    col_spin.valueChanged.connect(
-        lambda val, i=idx: on_first_column_changed(globs, i, val)
-    )
-    line2.addWidget(col_spin)
+    col_input = QLineEdit()
+    col_input.setValidator(QIntValidator(1, 50, col_input))
+    col_input.setText(str(sheet.get("first_column", 1)))
+    col_input.setStyleSheet(dark.line_edit)
+    col_input.setFixedWidth(70)
+
+    def _commit_col(i=idx, w=col_input):
+        v = max(1, int(w.text() or 1))
+        w.setText(str(v))
+        on_first_column_changed(globs, i, v)
+
+    col_input.editingFinished.connect(_commit_col)
+    line2.addWidget(col_input)
 
     line2.addStretch()
     row_layout.addLayout(line2)

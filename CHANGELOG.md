@@ -2,6 +2,28 @@
 
 All notable changes to **Invoice Buddy** will be located in this file.
 
+## [0.4.1] - 2026-12-30
+
+Split transactions are finally here! One transaction can now be split into up to 10 different budget categories with unique amounts. Additionally, adding, editing, and deleting transactions can all be done in-app now!
+
+### 🌟 New
+- Transactions can now be split between multiple budget categories
+- Adding, editing, and deleting transactions are now all available in the app
+- New counterparties: Big 5 LLC
+
+### ⚙️ Changed
+- Description added to more options in transaction editor
+- Improved USPS auto-name detection
+- Improved card number detection
+- Minor UI improvements
+- Updated dependencies
+
+### 🛠️ Fixed
+- Fixed major error preventing writing data to the spreadsheet
+- Fixed updater bug preventing the app from finding new versions if upgrading from beta to stable
+- File picker for ledger now correctly filters for .json files
+- Card number visually updates account when linked
+
 ## [0.4.0] - 2026-12-27
 
 This update adds a brand new transactions page! You can now view a list of transactions by account as well as see the total balance in your account to compare to your bank statements.

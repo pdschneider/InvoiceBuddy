@@ -162,6 +162,9 @@ def save_qt_settings(globs):
 def save_sheets(globs):
     """Save sheet definitions to sheets.json."""
     try:
+        for sheet in globs.sheet_data.get("sheets", []):
+            sheet["first_row"] = max(1, int(sheet.get("first_row") or 1))
+            sheet["first_column"] = max(1, int(sheet.get("first_column") or 1))
         file_path = load_data_path("config", "sheets.json")
         with open(file_path, 'w') as f:
             json.dump(globs.sheet_data, f, indent=2)

@@ -50,7 +50,13 @@ def card_number_search(directory=None, file_list=None, normalized_texts=None):
         r'(visa|mastercard)\s*[: ]?\s*(x{8,16}|\*{{8,16})\s*([0-9ol]{4})',
 
         # 9. Masked number using middle-dots (allow spaces between dots and before digits)
-        r'(?:visa|mastercard|amex|discover)\s+[.·•●]{2,8}\s*([0-9]{4})\b'
+        r'(?:visa|mastercard|amex|discover)\s+[.·•●]{2,8}\s*([0-9]{4})\b',
+
+        # 10. DEBITMC ending in XXXX
+        r'debit\s*mc\s*ending\s*(?:in|with)\s*[x*]{4}\s*([0-9olI]{4})\b',
+
+        # 11. Mastercard Debit/XXXX
+        r'(?:mastercard\s*debit|debit\s*mastercard|mc\s*debit|debit\s*mc)\s*/\s*([0-9olI]{4})\b'
 
     ]
 

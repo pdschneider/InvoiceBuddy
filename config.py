@@ -69,6 +69,9 @@ class Globs:
         self.reconnect_observers = None
         self.ledger_entry_box = None
 
+        # Panels
+        self.quick_entry_panel = None
+
         # Pages
         self.page_stack = None
         self.budget_page = None

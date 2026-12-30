@@ -17,6 +17,7 @@ from PySide6.QtGui import (
 )
 from pypdf import PdfReader, PdfWriter
 import os
+import json
 import logging
 from src.managers.data_processing import parse_spreadsheet
 from src.managers.file_management import archive_files
@@ -50,7 +51,6 @@ class TransactionEditor(QWidget):
         """)
         back_btn.clicked.connect(self.close_editor)
         header.addWidget(back_btn)
-
         header.addStretch()
 
         # Save button
@@ -84,9 +84,9 @@ class TransactionEditor(QWidget):
             ("/Counterparty", "Counterparty"),
             ("/Category", "Category"),
             ("/Subcategory", "Subcategory"),
-            ("/Description", "Description"),
         ]
         self.advanced_fields = [
+            ("/Description", "Description"),
             ("/CardNumber", "Card Number"),
             ("/InvoiceNumber", "Invoice Number"),
             ("/Net", "Terms (Net)"),
@@ -113,6 +113,7 @@ class TransactionEditor(QWidget):
         self.type_toggle.setToolTip("Expense subtracts, Income adds to the account total")
 
         self.field_labels = {}
+        self.field_rows = {}
         self.inputs = {}
 
         input_style = dark.transaction_input
@@ -278,12 +279,16 @@ class TransactionEditor(QWidget):
                 dollar.setStyleSheet("color: #888888; font-size: 14px; border: none; background: transparent;")
                 edit.textEdited.connect(lambda _t, e=edit: self._format_amount_live(e))
                 edit.editingFinished.connect(lambda e=edit: self._format_amount_final(e))
+                edit.textChanged.connect(lambda _t: self._refresh_split_remaining())
                 wrapper.addWidget(edit)
             else:
                 wrapper.addWidget(stack_holder if stack_holder else edit)
             wrapper.addStretch()
-            if key != "/Subcategory":
-                parent_layout.addLayout(wrapper)
+            row_widget = QWidget()
+            row_widget.setLayout(wrapper)
+            parent_layout.addWidget(row_widget)
+            self.field_rows[key] = row_widget
+            return row_widget
 
         # Transaction type toggle sits above the Account pill
         type_header = QHBoxLayout()
@@ -295,6 +300,7 @@ class TransactionEditor(QWidget):
 
         # Toggle also relabels the counterparty field
         self.type_toggle.toggled.connect(self._refresh_counterparty_label)
+        self.type_toggle.toggled.connect(self._refresh_income_fields)
 
         # Account picker
         account_header = QHBoxLayout()
@@ -326,7 +332,43 @@ class TransactionEditor(QWidget):
 
         # Basic fields
         for key, label in self.basic_fields:
-            add_field(key, label, form_layout)
+            row_widget = add_field(key, label, form_layout)
+            if key in ("/Category", "/Subcategory"):
+                row_widget.hide()
+
+        # Budget Items section: split rows + add button + remaining total
+        budget_header = QLabel("Budget Items")
+        budget_header.setStyleSheet(dark.field_label)
+        form_layout.addWidget(budget_header)
+
+        self.split_rows = []
+        self.split_container_layout = QVBoxLayout()
+        self.split_container_layout.setContentsMargins(0, 0, 0, 0)
+        self.split_container_layout.setSpacing(8)
+        form_layout.addLayout(self.split_container_layout)
+
+        split_footer = QHBoxLayout()
+        split_footer.setContentsMargins(0, 0, 0, 0)
+        split_footer.setSpacing(10)
+
+        self.add_split_btn = QPushButton("+ Add Split")
+        self.add_split_btn.setCursor(Qt.PointingHandCursor)
+        self.add_split_btn.setFocusPolicy(Qt.NoFocus)
+        self.add_split_btn.setStyleSheet(dark.add_buddy_button)
+        self.add_split_btn.clicked.connect(self._add_split_row)
+        split_footer.addWidget(self.add_split_btn)
+
+        split_footer.addStretch()
+
+        self.split_remaining_label = QLabel("$0.00 Remaining")
+        self.split_remaining_label.setStyleSheet(
+            "color: #888888; font-size: 12px; border: none;")
+        split_footer.addWidget(self.split_remaining_label)
+
+        form_layout.addLayout(split_footer)
+
+        self.max_splits = 10
+        self._add_split_row()
 
         # Advanced toggle
         self.advanced_toggle = QPushButton("More Options  ▾")
@@ -397,6 +439,17 @@ class TransactionEditor(QWidget):
         self.current_filename = filename
         self.load_metadata()
 
+        # Rebuild budget rows from /Split (or one blank row)
+        splits = []
+        try:
+            raw_split = self.current_meta.get("/Split")
+            if raw_split:
+                splits = json.loads(str(raw_split))
+        except Exception as e:
+            logging.warning(f"Could not parse /Split: {e}")
+
+        self._rebuild_split_rows(splits)
+
         # Buttonify counterparty if this file already has one
         edit = self.inputs["/Counterparty"]
         if edit.text().strip():
@@ -407,6 +460,7 @@ class TransactionEditor(QWidget):
 
         # Prime the label from the toggle's actual state
         self._refresh_counterparty_label(self.type_toggle.is_expense())
+        self._refresh_income_fields(self.type_toggle.is_expense())
 
         self._refresh_sheet_button()
         self._refresh_category_button()
@@ -444,12 +498,33 @@ class TransactionEditor(QWidget):
         anim.setEndValue(target)
         anim.start()
 
+    def _rebuild_split_rows(self, splits):
+        """Reset budget rows to `splits` (list of dicts), or one blank row."""
+        for row in self.split_rows:
+            row.setParent(None)
+            row.deleteLater()
+        self.split_rows = []
+        self._add_split_row()          # blank row, always at least one
+        if splits:
+            row0 = self.split_rows[0]
+            row0._on_picked(splits[0].get("category", ""),
+                            splits[0].get("subcategory", ""))
+            row0.amount_input.setText(f"{splits[0].get('amount', 0):,.2f}")
+            for split in splits[1:]:
+                self._add_split_row()
+                row = self.split_rows[-1]
+                row._on_picked(split.get("category", ""),
+                               split.get("subcategory", ""))
+                row.amount_input.setText(f"{split.get('amount', 0):,.2f}")
+        self._refresh_split_mode()
+
     def load_metadata(self):
         """Read metadata from PDF and populate fields."""
         filepath = os.path.join(self.globs.current_folder, self.current_filename)
         try:
             reader = PdfReader(filepath)
             meta = reader.metadata or {}
+            self.current_meta = meta
 
             for key, edit in self.inputs.items():
                 # PDF metadata keys are case-sensitive (e.g. "/Counterparty")
@@ -551,6 +626,14 @@ class TransactionEditor(QWidget):
         save_ledger(self.globs)
         logging.info(f"Associated card {card_number} with account {account_name}")
 
+    def _refresh_income_fields(self, expense):
+        """Card/Invoice/Terms/Tax only apply to expenses; hide them for Income."""
+        hide_keys = ("/CardNumber", "/InvoiceNumber", "/Net", "/Tax")
+        for key in hide_keys:
+            row = self.field_rows.get(key)
+            if row:
+                row.setVisible(expense)
+
     def _refresh_counterparty_label(self, expense):
         """Expense = Payee (who you paid), Income = Payer (who paid you)."""
         edit = self.inputs.get("/Counterparty")
@@ -631,7 +714,7 @@ class TransactionEditor(QWidget):
                 QPushButton:hover { background-color: #35604f; }
             """)
         else:
-            self.category_button.setText("Select")
+            self.category_button.setText("Select Budget")
             self.category_button.setStyleSheet("""
                 QPushButton {
                     background-color: #2b2b2b; color: #888888;
@@ -640,6 +723,16 @@ class TransactionEditor(QWidget):
                 }
                 QPushButton:hover { border-color: #6a6a70; }
             """)
+
+    def _refresh_row1_pill(self):
+        """Mirror the hidden /Category + /Subcategory into the first Budget row."""
+        if not self.split_rows:
+            return
+        row = self.split_rows[0]
+        cat = self.inputs["/Category"].text().strip()
+        sub = self.inputs["/Subcategory"].text().strip()
+        if cat and sub:
+            row._on_picked(cat, sub)
 
     def _show_options_popup(self, anchor_btn):
         """Floating options menu anchored to the ellipsis button."""
@@ -698,6 +791,7 @@ class TransactionEditor(QWidget):
                 if not field.text().strip() and record.get(record_key):
                     field.setText(record[record_key])
         self._refresh_category_button()
+        self._refresh_row1_pill()
 
     def _toggle_advanced(self):
         # Toggle visibility
@@ -767,6 +861,27 @@ class TransactionEditor(QWidget):
             "tax": new_meta.get("/Tax", ""),
         }
 
+        # Split mode: mirror /Split into the ledger, signed like amount
+        if new_meta.get("/Split"):
+            try:
+                raw_splits = json.loads(new_meta["/Split"])
+            except (ValueError, TypeError):
+                raw_splits = []
+            splits = []
+            for s in raw_splits:
+                try:
+                    amt = float(s.get("amount", 0))
+                except (ValueError, TypeError):
+                    amt = 0.0
+                if new_meta.get("/TransactionType") == "Expense":
+                    amt = -abs(amt)
+                splits.append({
+                    "category": s.get("category", ""),
+                    "subcategory": s.get("subcategory", ""),
+                    "amount": amt,
+                })
+            record["split"] = splits
+
         # Upsert: replace same-UUID entry, else append (edit vs. new)
         for i, txn in enumerate(txn_list):
             if txn.get("uuid") == record["uuid"]:
@@ -782,6 +897,68 @@ class TransactionEditor(QWidget):
             self.globs.transactions_page.refresh()
 
         logging.info(f"Ledger updated: {record['uuid'][:8]} in {account}")
+
+    def _add_split_row(self):
+        """Append a budget-item row; hide the button at the cap."""
+        if len(self.split_rows) >= self.max_splits:
+            return
+        row = _SplitRow(self, self._remove_split_row)
+        self.split_rows.append(row)
+        self.split_container_layout.addWidget(row)
+        self.add_split_btn.setVisible(len(self.split_rows) < self.max_splits)
+        self._refresh_split_mode()
+
+    def _remove_split_row(self, row):
+        """Remove a row, but never the last one."""
+        if len(self.split_rows) <= 1:
+            return
+        self.split_rows.remove(row)
+        row.setParent(None)
+        row.deleteLater()
+        self.add_split_btn.setVisible(len(self.split_rows) < self.max_splits)
+        self._refresh_split_mode()
+
+    def _refresh_split_mode(self):
+        """1 row = plain category (no amount boxes); 2+ rows = split."""
+        split = len(self.split_rows) > 1
+        for row in self.split_rows:
+            row.set_split_mode(split)
+        self.split_remaining_label.setVisible(split)
+        self._refresh_split_remaining()
+
+    def _refresh_split_remaining(self):
+        """Update the remaining line and red-outline all amount boxes when split != total."""
+        amount_edit = getattr(self, "inputs", {}).get("/Amount")
+        if amount_edit is None or not getattr(self, "split_rows", None):
+            return
+        parent = 0.0
+        try:
+            parent = float(amount_edit.text().replace(",", "") or 0)
+        except ValueError:
+            pass
+        split_sum = 0.0
+        for row in self.split_rows:
+            try:
+                split_sum += float(row.amount_input.text().replace(",", "") or 0)
+            except ValueError:
+                pass
+
+        remaining = parent - split_sum
+        self.split_remaining_label.setText(f"${remaining:,.2f} Remaining")
+
+        over = len(self.split_rows) > 1 and abs(remaining) > 0.005
+        self.split_remaining_label.setStyleSheet(
+            "color: #e74c3c; font-size: 12px; border: none;"
+            if over else "color: #888888; font-size: 12px; border: none;")
+
+        self._set_amount_error(over)
+        logging.debug(f"Split check: parent={parent} split_sum={split_sum} over={over}")
+
+    def _set_amount_error(self, error):
+        style = dark.transaction_input_error if error else dark.transaction_input
+        style += " QLineEdit { padding-left: 28px; }"
+        for edit in [self.inputs["/Amount"]] + [r.amount_input for r in self.split_rows]:
+            edit.setStyleSheet(style)
 
     def _format_amount_live(self, edit):
         """Live formatting: reject bad chars, enforce 2 decimals, insert commas."""
@@ -876,6 +1053,19 @@ class TransactionEditor(QWidget):
         """Write all field values to PDF metadata and regenerate filename."""
         # Ensure Amount is finalized (adds .00 if missing) before saving
         self._format_amount_final(self.inputs["/Amount"])
+
+        # Split mode: splits must exactly cover the total, else refuse to save
+        if len(self.split_rows) > 1:
+            parent = float(self.inputs["/Amount"].text().replace(",", "") or 0)
+            total = 0.0
+            for row in self.split_rows:
+                total += float(row.amount_input.text().replace(",", "") or 0)
+            if abs(parent - total) > 0.005:
+                self._set_amount_error(True)
+                logging.warning(
+                    f"Save blocked: splits {total} != amount {parent}")
+                return
+
         # Gather field values (skip empty ones)
         new_meta = {}
 
@@ -885,6 +1075,23 @@ class TransactionEditor(QWidget):
                 val = val.replace(",", "")
             if val:
                 new_meta[key] = val
+
+        # Split mode: write /Split, drop the top-level category fields
+        if len(self.split_rows) > 1:
+            splits = []
+            for row in self.split_rows:
+                try:
+                    amt = float(row.amount_input.text().replace(",", "") or 0)
+                except ValueError:
+                    amt = 0.0
+                splits.append({
+                    "category": row.category,
+                    "subcategory": row.subcategory,
+                    "amount": amt,
+                })
+            new_meta["/Split"] = json.dumps(splits)
+            new_meta.pop("/Category", None)
+            new_meta.pop("/Subcategory", None)
 
         sheet_name = self.globs.file_identity.get(self.current_filename)
         if sheet_name:
@@ -997,6 +1204,8 @@ class TransactionEditor(QWidget):
             meta.update(new_meta)
             ensure_uuid(meta)
             new_meta["/UUID"] = meta["/UUID"]
+            if len(self.split_rows) <= 1:
+                meta.pop("/Split", None)
             writer.add_metadata(meta)
 
             # Rename file
@@ -1031,6 +1240,95 @@ class TransactionEditor(QWidget):
 
         except Exception as e:
             logging.error(f"Save failed for {self.current_filename}: {e}")
+
+
+class _SplitRow(QWidget):
+    """One budget-item row: category pill + amount box + remove button."""
+
+    def __init__(self, editor, on_remove, parent=None):
+        super().__init__(parent)
+        self.editor = editor
+        self.category = ""
+        self.subcategory = ""
+
+        layout = QHBoxLayout(self)
+        layout.setContentsMargins(0, 0, 0, 0)
+        layout.setSpacing(8)
+
+        self.category_button = QPushButton("Select Budget")
+        self.category_button.setCursor(Qt.PointingHandCursor)
+        self.category_button.setFixedHeight(36)
+        self.category_button.setMaximumWidth(240)
+        self.category_button.clicked.connect(self._open_picker)
+        self.category_button.setStyleSheet("""
+            QPushButton {
+                background-color: #2b2b2b; color: #888888;
+                border: 1px solid #505055; border-radius: 14px;
+                padding: 4px 14px; font-size: 13px; text-align: center;
+            }
+            QPushButton:hover { border-color: #6a6a70; }
+        """)
+        layout.addWidget(self.category_button)
+
+        self.amount_input = QLineEdit()
+        self.amount_input.setFixedWidth(110)
+        self.amount_input.setFixedHeight(36)
+        self.amount_input.setStyleSheet(dark.transaction_input + """
+            QLineEdit { padding-left: 28px; }
+        """)
+        dollar = QLabel("$", self.amount_input)
+        dollar.setGeometry(8, 0, 14, 36)
+        dollar.setStyleSheet(
+            "color: #888888; font-size: 14px; border: none; background: transparent;")
+        self.amount_input.textEdited.connect(
+            lambda _t, e=self.amount_input: editor._format_amount_live(e))
+        self.amount_input.editingFinished.connect(
+            lambda e=self.amount_input: editor._format_amount_final(e))
+        self.amount_input.textChanged.connect(
+            lambda _t: editor._refresh_split_remaining())
+        layout.addWidget(self.amount_input)
+        self.amount_input.hide()
+
+        self.remove_btn = QPushButton("-")
+        remove_btn = self.remove_btn
+        remove_btn.setFixedWidth(30)
+        remove_btn.setFixedHeight(36)
+        remove_btn.setCursor(Qt.PointingHandCursor)
+        remove_btn.setStyleSheet(dark.minus_button)
+        remove_btn.clicked.connect(lambda: on_remove(self))
+        layout.addWidget(remove_btn)
+
+        layout.addStretch()
+
+    def _open_picker(self):
+        self.picker = _CategoryPickerPopup(self.editor.globs, self._on_picked)
+        pos = self.category_button.mapToGlobal(
+            QPoint(0, self.category_button.height()))
+        self.picker.move(pos)
+        self.picker.show()
+
+    def _on_picked(self, category, subcategory):
+        self.category = category
+        self.subcategory = subcategory
+        self.category_button.setText(
+            f"{category.replace('&', '&&')} > {subcategory.replace('&', '&&')}")
+        self.category_button.setStyleSheet("""
+            QPushButton {
+                background-color: #2d4a3e; color: #dddddd;
+                border: 1px solid #2ecc71; border-radius: 14px;
+                padding: 4px 14px; font-size: 13px; text-align: center;
+            }
+            QPushButton:hover { background-color: #35604f; }
+        """)
+
+        if self.editor.split_rows and self.editor.split_rows[0] is self:
+            self.editor.inputs["/Category"].setText(category)
+            self.editor.inputs["/Subcategory"].setText(subcategory)
+
+    def set_split_mode(self, active):
+        """Show the amount box only when the transaction is actually split."""
+        self.amount_input.setVisible(active)
+        self.remove_btn.setVisible(active)
 
 
 class _TypeToggle(QWidget):

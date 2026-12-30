@@ -33,7 +33,7 @@ pycparser==3.12
 Pygments==2.21.1
 pyparsing==3.3.4
 pypdf==7.4.2
-pypdfium2==5.16.0
+pypdfium2==5.16.1
 PySide6==6.12.1
 PySide6_Addons==6.12.1
 PySide6_Essentials==6.12.1

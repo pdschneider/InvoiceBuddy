@@ -2,6 +2,7 @@
 import re
 import os
 import copy
+import json
 import logging
 import traceback
 import msoffcrypto
@@ -34,10 +35,11 @@ FIELD_KEY_MAP = {
 
 def get_transaction_data(globs, filepath, sheet_config):
     """
-    Reads a PDF's metadata and returns values aligned to the sheet's
-    column_order. Missing fields become None placeholders so column
-    positions never shift. Returns (values, labels) where labels are
-    also None at missing positions.
+    Reads a PDF's metadata and returns one (values, labels) pair per
+    spreadsheet row. Normal files yield one pair; a file with /Split
+    yields one pair per split, each carrying its own Amount and
+    Category/Subcategory while sharing the parent's other fields.
+    Returns a list of (values, labels) tuples.
     """
     column_order = sheet_config.get("column_order", [])
 
@@ -45,23 +47,44 @@ def get_transaction_data(globs, filepath, sheet_config):
         meta = PdfReader(filepath).metadata or {}
     except Exception as e:
         logging.warning(f"Could not read metadata from {filepath}: {e}")
-        return [], []
+        return []
 
-    values, labels = [], []
-    for col in column_order:
-        if not col:
-            values.append(None)
-            labels.append(None)
-            continue
-        key = FIELD_KEY_MAP.get(col)
-        if key and meta.get(key):
-            values.append(str(meta[key]))
-            labels.append(col)
-        else:
-            values.append(None)
-            labels.append(col)
+    splits = []
+    raw_split = meta.get("/Split")
+    if raw_split:
+        try:
+            splits = json.loads(str(raw_split))
+        except (ValueError, TypeError) as e:
+            logging.warning(f"Could not parse /Split in {filepath}: {e}")
+            splits = []
 
-    return values, labels
+    def build_row(meta_source):
+        values, labels = [], []
+        for col in column_order:
+            if not col:
+                values.append(None)
+                labels.append(None)
+                continue
+            key = FIELD_KEY_MAP.get(col)
+            if key and meta_source.get(key):
+                values.append(str(meta_source[key]))
+                labels.append(col)
+            else:
+                values.append(None)
+                labels.append(col)
+        return values, labels
+
+    if not splits:
+        return [build_row(meta)]
+
+    rows = []
+    for split in splits:
+        row_meta = dict(meta)
+        row_meta["/Amount"] = f"{split.get('amount', 0):.2f}"
+        row_meta["/Category"] = split.get("category", "")
+        row_meta["/Subcategory"] = split.get("subcategory", "")
+        rows.append(build_row(row_meta))
+    return rows
 
 
 def parse_spreadsheet(globs, file_list=None):
@@ -187,16 +210,30 @@ def get_or_create_ods_row(table, row_num):
                 safe_remove_child(table, row)
                 row.setAttribute('numberrowsrepeated', '1')
 
-                # Build BOTH copies while the row is detached, then sever
-                # any lingering linkage pointers on the copies
+                # Build BOTH copies while the row is detached; copy cells
+                # by hand because deepcopy on odfpy elements follows
+                # parentNode/ownerDocument back into the whole document
+                style = row.getAttribute('stylename')
                 segs = []
                 for count in (before, after):
                     if count > 0:
-                        seg = copy.deepcopy(row)
+                        seg = TableRow()
                         seg.setAttribute('numberrowsrepeated', str(count))
-                        seg.parentNode = None
-                        seg.nextSibling = None
-                        seg.previousSibling = None
+                        if style:
+                            seg.setAttribute('stylename', style)
+                        for cell in row.getElementsByType(TableCell):
+                            c = TableCell()
+                            for (ns, name), val in cell.attributes.items():
+                                if name == 'style-name':
+                                    c.setAttribute('stylename', val)
+                                elif name in ('value-type', 'value', 'date-value',
+                                              'number-columns-repeated',
+                                              'number-rows-repeated', 'formula'):
+                                    c.setAttribute(name.replace('-', ''), val)
+                            text = extractText(cell)
+                            if text:
+                                c.addElement(P(text=text))
+                            seg.addElement(c)
                         segs.append((count, seg))
 
                 # Re-insert: before-segment, the row itself, after-segment
@@ -395,20 +432,9 @@ def parse_ods(globs, sheet_name, file_list=None):
                 starting_row += 1
 
             full_path = os.path.join(globs.current_folder, full_file_name)
-            portions, labels = get_transaction_data(globs, full_path, sheet_config)
+            rows_data = get_transaction_data(globs, full_path, sheet_config)
 
-            if not any(v is not None for v in portions):
-                logging.warning(
-                    f"No usable metadata for '{full_file_name}' - skipping (file not entered)")
-                continue
-
-            row = get_or_create_ods_row(table, starting_row)
-            if not row:
-                logging.warning(
-                    f"No physical row at {starting_row} in '{sheet_name}' - skipping file '{full_file_name}'")
-                continue
-
-            if not portions:
+            if not rows_data:
                 logging.warning(
                     f"No usable metadata for '{full_file_name}' - skipping (file not entered)")
                 continue
@@ -416,19 +442,31 @@ def parse_ods(globs, sheet_name, file_list=None):
             NUMERIC_FIELDS = {"Amount", "Tax"}
             DATE_FIELDS = {"Date"}
 
-            for offset, portion in enumerate(portions):
-                if portion is None:
-                    continue  # leave that cell alone, but the column position is consumed
-                is_money = labels[offset] in {"Amount", "Tax"}
-                is_date = labels[offset] == "Date"
-                written = set_ods_cell(row, starting_column + offset, str(portion).strip(),
-                                       numeric=is_money, date=is_date)
-                if not written:
+            for portions, labels in rows_data:
+                if not any(v is not None for v in portions):
                     logging.warning(
-                        f"No physical space at ({starting_row}, {starting_column + offset}) "
-                        f"in '{sheet_name}' - skipped portion '{portion}'")
+                        f"No usable metadata for '{full_file_name}' - skipping (file not entered)")
+                    continue
 
-            starting_row += 1
+                row = get_or_create_ods_row(table, starting_row)
+                if not row:
+                    logging.warning(
+                        f"No physical row at {starting_row} in '{sheet_name}' - skipping file '{full_file_name}'")
+                    continue
+
+                for offset, portion in enumerate(portions):
+                    if portion is None:
+                        continue  # leave that cell alone, but the column position is consumed
+                    is_money = labels[offset] in NUMERIC_FIELDS
+                    is_date = labels[offset] in DATE_FIELDS
+                    written = set_ods_cell(row, starting_column + offset, str(portion).strip(),
+                                           numeric=is_money, date=is_date)
+                    if not written:
+                        logging.warning(
+                            f"No physical space at ({starting_row}, {starting_column + offset}) "
+                            f"in '{sheet_name}' - skipped portion '{portion}'")
+
+                starting_row += 1
 
         if os.access(workbook_path, os.W_OK):
             doc.save(workbook_path)
@@ -512,42 +550,51 @@ def parse_sheet_qt(globs, sheet_name, file_list=None):
             NUMERIC_FIELDS = {"Amount", "Tax"}
             DATE_FIELDS = {"Date"}
 
-            # Read metadata and get ordered values + labels
+            # Read metadata and get ordered values + labels (one pair per row)
             full_path = os.path.join(globs.current_folder, full_file_name)
-            portions, labels = get_transaction_data(globs, full_path, sheet_config)
+            rows_data = get_transaction_data(globs, full_path, sheet_config)
 
-            if not portions:
+            if not rows_data:
                 logging.warning(
                     f"No usable metadata for '{full_file_name}' - skipping (file not entered)")
                 continue
 
-            for offset, portion in enumerate(portions):
-                if portion is None:
+            for portions, labels in rows_data:
+                if not any(v is not None for v in portions):
                     continue
-                col_idx = starting_column + offset
-                label = labels[offset]
 
-                val = str(portion).strip()
-                if label in NUMERIC_FIELDS:
-                    try:
-                        cell_value = float(val.replace(',', '').replace('$', ''))
-                    except ValueError:
-                        cell_value = val
-                elif label in DATE_FIELDS:
-                    m = re.match(r'^(\d{1,2})-(\d{1,2})-(\d{2,4})$', val)
-                    if m:
-                        mm, dd, yy = int(m.group(1)), int(m.group(2)), int(m.group(3))
-                        if yy < 100:
-                            yy += 2000
-                        cell_value = datetime(yy, mm, dd)
+                while not all(
+                    sheet.cell(row=starting_row, column=col).value is None
+                    for col in range(starting_column, starting_column + columns_to_check)):
+                    starting_row += 1
+
+                for offset, portion in enumerate(portions):
+                    if portion is None:
+                        continue
+                    col_idx = starting_column + offset
+                    label = labels[offset]
+
+                    val = str(portion).strip()
+                    if label in NUMERIC_FIELDS:
+                        try:
+                            cell_value = float(val.replace(',', '').replace('$', ''))
+                        except ValueError:
+                            cell_value = val
+                    elif label in DATE_FIELDS:
+                        m = re.match(r'^(\d{1,2})-(\d{1,2})-(\d{2,4})$', val)
+                        if m:
+                            mm, dd, yy = int(m.group(1)), int(m.group(2)), int(m.group(3))
+                            if yy < 100:
+                                yy += 2000
+                            cell_value = datetime(yy, mm, dd)
+                        else:
+                            cell_value = val
                     else:
                         cell_value = val
-                else:
-                    cell_value = val
 
-                sheet.cell(row=starting_row, column=col_idx, value=cell_value)
+                    sheet.cell(row=starting_row, column=col_idx, value=cell_value)
 
-            starting_row += 1
+                starting_row += 1
 
         if os.access(workbook_path, os.W_OK):
             wb.save(workbook_path)

@@ -39,13 +39,10 @@ def browse_file(globs, var, _type=None):
                     ex: globs.workbook_var
     """
     if _type == "workbook":
-        file_types = [("All files", "*.*"), ("XLSX files", "*.xlsx"), ("XLSM files", "*.xlsm"), ("XLST files", "*.xlst"), ("XLTM files", "*.xltm")]
-    elif _type == "history":
-        file_types = [("All files", "*.*"), ("CSV files", "*.csv")]
+        file_path, _ = QFileDialog.getOpenFileName(None, "Select File", "", "Spreadsheet Files (*.xlsx *.xlsm *.xlst *.xltm, *.ods)")
     else:
-        file_types = [("All files", "*.*"), ("CSV files", "*.csv"), ("Excel files", "*.xlsx")]
+        file_path, _ = QFileDialog.getOpenFileName(None, "Select File", "", "Data Files (*.json *.csv)")
 
-    file_path, _ = QFileDialog.getOpenFileName(None, "Select File", "", "Spreadsheet Files (*.xlsx *.xlsm *.xlst *.xltm, *.ods)")
     if file_path:
         var.setText(file_path)
         logging.info(f"Selected file: {file_path}")

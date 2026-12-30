@@ -118,6 +118,8 @@ def toggle_report_panel(globs):
             globs.about_panel.hide()
         if hasattr(globs, 'docs_panel') and globs.docs_panel.isVisible():
             globs.docs_panel.hide()
+        if hasattr(globs, 'quick_entry_panel') and globs.quick_entry_panel.isVisible():
+            globs.quick_entry_panel.hide()
 
         tb_h = globs.title_bar.height()
         globs.dim_overlay.resize(globs.window.width(), globs.window.height() - tb_h)

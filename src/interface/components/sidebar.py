@@ -2,17 +2,19 @@
 from PySide6.QtWidgets import (
     QWidget, QVBoxLayout, QHBoxLayout,
     QPushButton, QLabel, QListWidget,
-    QListWidgetItem, QGraphicsDropShadowEffect
+    QListWidgetItem, QGraphicsDropShadowEffect,
+    QFrame
 )
 from PySide6.QtCore import (
     Qt, QPropertyAnimation, QEasingCurve,
-    QTimer, QRect
+    QTimer, QRect, QPoint
 )
 from PySide6.QtGui import (
     QColor, QPixmap, QPainter, QFont, QTransform,
     QIcon
 )
 from src.managers.file_management import add_files
+from src.interface.components.quick_entry import toggle_quick_entry_panel
 
 
 def create_sidebar(globs):
@@ -30,29 +32,58 @@ def create_sidebar(globs):
     # Top Actions
     top_layout = QHBoxLayout()
 
-    # Add Files Button
-    add_btn = QPushButton("+ Add Files")
-    add_btn.setFixedHeight(34)
-    add_btn.setFixedWidth(140)
-    add_btn.setStyleSheet("""
+    # Split button container: main action + caret dropdown
+    btn_container = QWidget()
+    btn_container.setFixedHeight(34)
+    btn_container.setFixedWidth(140)
+    btn_container.setStyleSheet("background-color: #2ecc71; border-radius: 17px;")
+    btn_layout = QHBoxLayout(btn_container)
+    btn_layout.setContentsMargins(0, 0, 0, 0)
+    btn_layout.setSpacing(0)
+
+    new_tx_btn = QPushButton("Quick Entry")
+    new_tx_btn.setCursor(Qt.PointingHandCursor)
+    new_tx_btn.setFixedHeight(34)
+    new_tx_btn.setStyleSheet("""
         QPushButton {
             background-color: #2ecc71; color: white;
             font-weight: bold; font-size: 13px;
-            border: 1px solid #1f8c4c; border-radius: 17px;
-            padding: 4px 14px; text-align: center;
+            border: 1px solid #1f8c4c; border-right: none;
+            border-top-left-radius: 17px; border-bottom-left-radius: 17px;
+            border-top-right-radius: 0px; border-bottom-right-radius: 0px;
+            padding: 4px 10px; text-align: center;
         }
         QPushButton:hover { background-color: #38d97d; border-color: #22995a; }
         QPushButton:pressed { background-color: #27ae60; }
     """)
+    btn_layout.addWidget(new_tx_btn)
 
-    # Drop Shadow Effect
-    glow = QGraphicsDropShadowEffect(add_btn)
+    caret_btn = QPushButton("▾")
+    caret_btn.setCursor(Qt.PointingHandCursor)
+    caret_btn.setFixedHeight(34)
+    caret_btn.setFixedWidth(26)
+    caret_btn.setStyleSheet("""
+        QPushButton {
+            background-color: #2ecc71; color: white;
+            font-size: 12px;
+            border: 1px solid #1f8c4c; border-left: none;
+            border-top-right-radius: 17px; border-bottom-right-radius: 17px;
+            border-top-left-radius: 0px; border-bottom-left-radius: 0px;
+            padding: 0px;
+        }
+        QPushButton:hover { background-color: #38d97d; border-color: #22995a; }
+        QPushButton:pressed { background-color: #27ae60; }
+    """)
+    btn_layout.addWidget(caret_btn)
+
+    # Drop shadow on the container so both halves glow as one button
+    glow = QGraphicsDropShadowEffect(btn_container)
     glow.setBlurRadius(0)  # invisible until hovered
     glow.setColor(QColor(46, 204, 113, 160))
     glow.setOffset(0, 0)
-    add_btn.setGraphicsEffect(glow)
+    btn_container.setGraphicsEffect(glow)
 
-    glow_anim = QPropertyAnimation(glow, b"blurRadius", add_btn)
+    glow_anim = QPropertyAnimation(glow, b"blurRadius", btn_container)
     glow_anim.setDuration(180)
     glow_anim.setEasingCurve(QEasingCurve.OutCubic)
 
@@ -68,12 +99,21 @@ def create_sidebar(globs):
         glow_anim.setEndValue(0)
         glow_anim.start()
 
-    add_btn.enterEvent = glow_in
-    add_btn.leaveEvent = glow_out
+    btn_container.enterEvent = glow_in
+    btn_container.leaveEvent = glow_out
 
-    add_btn.setCursor(Qt.PointingHandCursor)
-    add_btn.clicked.connect(lambda: add_files(globs))
-    top_layout.addWidget(add_btn)
+    new_tx_btn.clicked.connect(lambda: toggle_quick_entry_panel(globs))
+
+    def _open_sidebar_menu():
+        menu = _SidebarMenu(lambda: add_files(globs), parent=globs.window)
+        pos = caret_btn.mapToGlobal(
+            QPoint(0, caret_btn.height() + 4))
+        menu.move(pos)
+        globs._sidebar_menu = menu  # keep a reference alive
+        menu.show()
+
+    caret_btn.clicked.connect(_open_sidebar_menu)
+    top_layout.addWidget(btn_container)
 
     # Refresh Inbox button (inbox view only; observer reconnect)
     refresh_btn = QPushButton("↻")
@@ -244,3 +284,52 @@ def on_folder_click(item, globs):
     # Refresh the mailbox
     if hasattr(globs, 'mailbox') and globs.mailbox:
         globs.mailbox.refresh_files(globs.current_folder)
+
+
+class _SidebarMenu(QWidget):
+    """Floating menu anchored under the caret button."""
+
+    def __init__(self, on_add_files, parent=None):
+        super().__init__(parent)
+        self.on_add_files = on_add_files
+        self.setWindowFlags(Qt.Popup | Qt.FramelessWindowHint)
+        self.setAttribute(Qt.WA_TranslucentBackground)
+        self.setFixedWidth(150)
+
+        container = QFrame()
+        container.setStyleSheet("""
+            QFrame {
+                background-color: #2d2d30;
+                border: 1px solid #444;
+                border-radius: 8px;
+            }
+        """)
+
+        main_layout = QVBoxLayout(self)
+        main_layout.setContentsMargins(0, 0, 0, 0)
+
+        layout = QVBoxLayout(container)
+        layout.setContentsMargins(8, 8, 8, 8)
+        layout.setSpacing(2)
+
+        row = QFrame()
+        row.setFixedHeight(34)
+        row.setCursor(Qt.PointingHandCursor)
+        row.setStyleSheet("""
+            QFrame { background-color: transparent; border-radius: 4px; border: none; }
+            QFrame:hover { background-color: #3a3a40; }
+        """)
+        row_layout = QHBoxLayout(row)
+        row_layout.setContentsMargins(10, 4, 10, 4)
+        label = QLabel("+ Add Files")
+        label.setStyleSheet("color: #dddddd; font-size: 13px; border: none;")
+        row_layout.addWidget(label)
+        row_layout.addStretch()
+        row.mousePressEvent = lambda e: self._pick()
+        layout.addWidget(row)
+
+        main_layout.addWidget(container)
+
+    def _pick(self):
+        self.close()
+        self.on_add_files()
